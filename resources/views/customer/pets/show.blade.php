@@ -96,8 +96,8 @@
                                 <div class="mt-1 flex space-x-2 justify-end">
                                     <a href="{{ route('customer.appointments.show', $appt) }}" class="text-sm text-emerald-600 hover:text-emerald-700">Chi tiết</a>
                                     @if($appt->status === 'pending' || $appt->status === 'confirmed')
-                                        <a href="{{ route('customer.appointments.edit', $appt) }}" class="text-sm text-brand-600 hover:text-brand-700">Sửa</a>
-                                        <form method="POST" action="{{ route('customer.appointments.destroy', $appt) }}" class="inline" onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch này?')">
+                                        <a href="{{ route('booking.edit', $appt) }}" class="text-sm text-brand-600 hover:text-brand-700">Sửa</a>
+                                        <form method="POST" action="{{ route('booking.destroy', $appt) }}" class="inline" onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch này?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-sm text-red-600 hover:text-red-700">Hủy</button>

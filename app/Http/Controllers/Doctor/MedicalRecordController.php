@@ -43,6 +43,35 @@ class MedicalRecordController extends Controller
     /**
      * Store a newly created medical record.
      */
+    /**
+     * Show the form for creating a medical record for a specific appointment.
+     * The appointment is chosen via ?appointment_id= (normally linked from
+     * the appointment detail page); without one there is nothing to fill.
+     */
+    public function create(Request $request)
+    {
+        $this->authorize('create', MedicalRecord::class);
+
+        $appointmentId = $request->query('appointment_id');
+        if (!$appointmentId) {
+            return redirect()->route('doctor.medical-records.index')
+                ->with('error', 'Vui lòng chọn lịch hẹn từ danh sách để viết bệnh án.');
+        }
+
+        $appointment = Appointment::with(['customer', 'pet', 'service'])
+            ->where('doctor_id', Auth::id())
+            ->findOrFail($appointmentId);
+
+        $this->authorize('view', $appointment);
+
+        if ($appointment->medicalRecord) {
+            return redirect()->route('doctor.medical-records.edit', $appointment->medicalRecord)
+                ->with('info', 'Bệnh án đã tồn tại. Chuyển đến chỉnh sửa.');
+        }
+
+        return view('doctor.medical-records.create', compact('appointment'));
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([

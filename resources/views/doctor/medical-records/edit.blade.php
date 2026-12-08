@@ -112,11 +112,11 @@
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Đơn vị <span class="text-red-500">*</span></label>
                                         <select :name="`prescriptions[${index}][unit]`" :value="prescription.unit" required
                                                 class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-                                            <option value="viên" {{ prescription.unit === 'viên' ? 'selected' : '' }}>Viên</option>
-                                            <option value="gói" {{ prescription.unit === 'gói' ? 'selected' : '' }}>Gói</option>
-                                            <option value="ml" {{ prescription.unit === 'ml' ? 'selected' : '' }}>ml</option>
-                                            <option value="lọ" {{ prescription.unit === 'lọ' ? 'selected' : '' }}>Lọ</option>
-                                            <option value="tuýp" {{ prescription.unit === 'tuýp' ? 'selected' : '' }}>Tuýp</option>
+                                            <option value="viên" :selected="prescription.unit === 'viên'">Viên</option>
+                                            <option value="gói" :selected="prescription.unit === 'gói'">Gói</option>
+                                            <option value="ml" :selected="prescription.unit === 'ml'">ml</option>
+                                            <option value="lọ" :selected="prescription.unit === 'lọ'">Lọ</option>
+                                            <option value="tuýp" :selected="prescription.unit === 'tuýp'">Tuýp</option>
                                         </select>
                                     </div>
                                     <div>
@@ -129,7 +129,7 @@
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-1">Cách dùng <span class="text-red-500">*</span></label>
                                     <textarea :name="`prescriptions[${index}][instructions]`" rows="2" required
-                                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500">{{ prescription.instructions }}</textarea>
+                                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500" x-text="prescription.instructions"></textarea>
                                 </div>
                                 <div class="flex justify-end">
                                     <button type="button" @click="removePrescription(index)" class="remove-btn px-3 py-1 text-sm text-red-600 hover:text-red-800 font-medium transition-colors flex items-center">

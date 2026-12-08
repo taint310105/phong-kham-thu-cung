@@ -58,7 +58,7 @@ Route::prefix('thu-vien-anh')->name('gallery.')->group(function () {
 | Booking Routes (Customer)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'verified'])->prefix('dat-lich')->name('booking.')->group(function () {
+Route::middleware(['auth', 'verified', 'role:customer'])->prefix('dat-lich')->name('booking.')->group(function () {
     Route::get('/', [App\Http\Controllers\Customer\AppointmentController::class, 'create'])->name('create');
     Route::post('/', [App\Http\Controllers\Customer\AppointmentController::class, 'store'])->name('store');
     Route::post('/get-time-slots', [App\Http\Controllers\Customer\AppointmentController::class, 'getTimeSlots'])->name('getTimeSlots');
@@ -99,11 +99,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('appointments', \App\Http\Controllers\Customer\AppointmentController::class)->only(['index', 'show'])->names('appointments');
     });
 
-    // Doctor Dashboard (placeholder - Phase 4)
+    // Doctor Dashboard & Appointments
     Route::middleware('role:doctor')->prefix('bac-si')->name('doctor.')->group(function () {
-        Route::get('/', function () {
-            return view('doctor.dashboard');
-        })->name('dashboard');
+        Route::get('/', [\App\Http\Controllers\Doctor\AppointmentController::class, 'index'])->name('dashboard');
+
+        Route::prefix('lich-hen')->name('appointments.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Doctor\AppointmentController::class, 'list'])->name('list');
+            Route::get('/{appointment}', [\App\Http\Controllers\Doctor\AppointmentController::class, 'show'])->name('show');
+            Route::put('/{appointment}/status', [\App\Http\Controllers\Doctor\AppointmentController::class, 'updateStatus'])->name('updateStatus');
+            Route::get('/{appointment}/medical-record/create', [\App\Http\Controllers\Doctor\AppointmentController::class, 'createMedicalRecord'])->name('createMedicalRecord');
+        });
+
+        Route::resource('medical-records', \App\Http\Controllers\Doctor\MedicalRecordController::class)
+            ->names('medical-records')
+            ->parameters(['medical-records' => 'medicalRecord']);
     });
 
     // Admin Dashboard

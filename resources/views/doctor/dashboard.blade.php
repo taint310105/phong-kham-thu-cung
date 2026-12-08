@@ -183,7 +183,7 @@
             <div class="divide-y divide-gray-100">
                 @foreach($weekAppointments as $date => $appointments)
                 <div class="px-6 py-4 bg-gray-50 border-b border-gray-100">
-                    <h3 class="font-semibold text-gray-900">{{ $date->format('l, d/m/Y') }} ({{ $appointments->count() }} lịch)</h3>
+                    <h3 class="font-semibold text-gray-900">{{ \Carbon\Carbon::parse($date)->format('l, d/m/Y') }} ({{ $appointments->count() }} lịch)</h3>
                 </div>
                 @foreach($appointments as $appt)
                 @include('doctor.appointments._card', ['appointment' => $appt, 'showActions' => true, 'compact' => true])

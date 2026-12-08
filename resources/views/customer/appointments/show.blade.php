@@ -12,10 +12,10 @@
             </div>
             <div class="flex space-x-2">
                 @if($appointment->status === 'pending' || $appointment->status === 'confirmed')
-                    <a href="{{ route('customer.appointments.edit', $appointment) }}" class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors">
+                    <a href="{{ route('booking.edit', $appointment) }}" class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors">
                         Chỉnh sửa
                     </a>
-                    <form method="POST" action="{{ route('customer.appointments.destroy', $appointment) }}" class="inline" onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch này?')">
+                    <form method="POST" action="{{ route('booking.destroy', $appointment) }}" class="inline" onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch này?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 text-sm font-medium transition-colors">

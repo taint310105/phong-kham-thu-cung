@@ -37,49 +37,169 @@ class Post extends Model
             return $html;
         }
 
-        // Allowed tags for rich text content
-        $allowedTags = '<p><br><strong><b><em><i><u><h1><h2><h3><h4><h5><h6><ul><ol><li><a><img><blockquote><pre><code><table><thead><tbody><tr><th><td><div><span>';
+        // Tags allowed in post content.
+        $allowedTags = [
+            'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's',
+            'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+            'ul', 'ol', 'li', 'a', 'img', 'blockquote', 'pre', 'code',
+            'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+            'div', 'span', 'figure', 'figcaption', 'hr',
+        ];
 
-        // Strip disallowed tags
-        $sanitized = strip_tags($html, $allowedTags);
+        // Elements removed together with their contents.
+        $dropTags = [
+            'script', 'style', 'iframe', 'object', 'embed', 'form',
+            'input', 'button', 'textarea', 'select', 'svg', 'math',
+            'link', 'meta', 'base', 'frame', 'frameset', 'applet',
+            'noscript', 'title', 'head',
+        ];
 
-        // Remove dangerous attributes (on*, javascript:, etc.)
-        $sanitized = preg_replace_callback(
-            '/<(\w+)([^>]*)>/i',
-            function ($matches) {
-                $tag = strtolower($matches[1]);
-                $attrs = $matches[2];
+        // Attributes allowed on every allowed tag (style is checked separately).
+        $globalAttrs = ['class', 'id', 'title'];
 
-                // Remove event handlers (onclick, onerror, etc.)
-                $attrs = preg_replace('/\s+on\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $attrs);
+        // Extra attributes allowed per tag.
+        $tagAttrs = [
+            'a' => ['href', 'target', 'rel'],
+            'img' => ['src', 'alt', 'width', 'height'],
+            'td' => ['colspan', 'rowspan'],
+            'th' => ['colspan', 'rowspan'],
+            'table' => ['border'],
+        ];
 
-                // Remove javascript: URLs (replace entire attribute value with #)
-                $attrs = preg_replace_callback('/\s*(href|src)\s*=\s*(?:"[^"]*javascript:[^"]*"|\'[^\']*javascript:[^\']*\'|[^\s>]*javascript:[^\s>]*)/i', function ($m) {
-                    return ' ' . $m[1] . '="#"';
-                }, $attrs);
+        $previous = libxml_use_internal_errors(true);
 
-                // Remove style attributes with expression/javascript
-                $attrs = preg_replace_callback('/\s*style\s*=\s*("[^"]*"|\'[^\']*\')/i', function ($m) {
-                    $style = strtolower($m[1]);
-                    if (strpos($style, 'expression') !== false || strpos($style, 'javascript') !== false || strpos($style, 'vbscript') !== false) {
-                        return '';
-                    }
-                    return $m[0];
-                }, $attrs);
-
-                // For <a> tags, ensure rel="noopener noreferrer" for target="_blank"
-                if ($tag === 'a' && strpos($attrs, 'target=') !== false && strpos($attrs, 'target="_blank"') !== false) {
-                    if (strpos($attrs, 'rel=') === false) {
-                        $attrs .= ' rel="noopener noreferrer"';
-                    }
-                }
-
-                return '<' . $tag . $attrs . '>';
-            },
-            $sanitized
+        $dom = new \DOMDocument('1.0', 'UTF-8');
+        $dom->loadHTML(
+            '<?xml encoding="UTF-8">' . $html,
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
         );
 
-        return $sanitized;
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        // Snapshot all elements first: the node list is live during mutation.
+        $elements = [];
+        foreach ($dom->getElementsByTagName('*') as $element) {
+            $elements[] = $element;
+        }
+
+        foreach ($elements as $element) {
+            $tag = strtolower($element->nodeName);
+
+            if (in_array($tag, $dropTags, true)) {
+                $element->parentNode?->removeChild($element);
+                continue;
+            }
+
+            if (!in_array($tag, $allowedTags, true)) {
+                // Unwrap: keep the children, drop the tag itself.
+                $parent = $element->parentNode;
+                if ($parent !== null) {
+                    while ($element->firstChild !== null) {
+                        $parent->insertBefore($element->firstChild, $element);
+                    }
+                    $parent->removeChild($element);
+                }
+                continue;
+            }
+
+            $allowed = array_merge($globalAttrs, $tagAttrs[$tag] ?? []);
+
+            $attrs = [];
+            foreach ($element->attributes as $attr) {
+                $attrs[] = [$attr->nodeName, $attr->nodeValue];
+            }
+
+            foreach ($attrs as [$name, $value]) {
+                $lowerName = strtolower($name);
+
+                // Event handlers and anything not on the allowlist
+                // (srcset, formaction, ping, xlink:href, ...).
+                if (str_starts_with($lowerName, 'on')
+                    || (!in_array($lowerName, $allowed, true) && $lowerName !== 'style')) {
+                    $element->removeAttribute($name);
+                    continue;
+                }
+
+                if ($lowerName === 'href' || $lowerName === 'src') {
+                    $cleanUrl = self::sanitizeUrl($tag, $lowerName, $value);
+                    if ($cleanUrl === null) {
+                        $element->removeAttribute($name);
+                    } else {
+                        $element->setAttribute($name, $cleanUrl);
+                    }
+                    continue;
+                }
+
+                if ($lowerName === 'style' && self::isDangerousStyle($value)) {
+                    $element->removeAttribute($name);
+                    continue;
+                }
+
+                if ($lowerName === 'target' && $tag === 'a'
+                    && !in_array($value, ['_blank', '_self', '_parent', '_top'], true)) {
+                    $element->removeAttribute($name);
+                }
+            }
+
+            // New-tab links must not leak window.opener.
+            if ($tag === 'a' && $element->getAttribute('target') === '_blank') {
+                $rel = array_values(array_filter(array_map('trim', explode(' ', $element->getAttribute('rel')))));
+                foreach (['noopener', 'noreferrer'] as $needed) {
+                    if (!in_array($needed, $rel, true)) {
+                        $rel[] = $needed;
+                    }
+                }
+                $element->setAttribute('rel', implode(' ', $rel));
+            }
+        }
+
+        $out = '';
+        foreach ($dom->childNodes as $child) {
+            if ($child->nodeType === XML_PI_NODE) {
+                continue; // skip the <?xml encoding> marker
+            }
+            $out .= $dom->saveHTML($child);
+        }
+
+        return $out;
+    }
+
+    /**
+     * Validate a URL attribute value against a scheme allowlist.
+     * The parser already entity-decoded the value; also strip the
+     * tab/newline/control characters browsers ignore inside URLs,
+     * so obfuscated schemes (java<TAB>script:, &#106;avascript:) are caught.
+     * Returns the URL to keep, '#' for neutralized links, or null to drop it.
+     */
+    protected static function sanitizeUrl($tag, $attr, $value)
+    {
+        $clean = preg_replace('/[\x00-\x20\x7F]/', '', trim($value));
+
+        if (preg_match('/^([a-z][a-z0-9+.-]*):/i', $clean, $m)) {
+            $scheme = strtolower($m[1]);
+
+            if ($tag === 'img' && $attr === 'src'
+                && preg_match('#^data:image/(png|jpe?g|gif|webp);base64,#i', $clean)) {
+                return $value;
+            }
+
+            if (!in_array($scheme, ['http', 'https', 'mailto', 'tel'], true)) {
+                return $attr === 'href' ? '#' : null;
+            }
+        }
+
+        return $value;
+    }
+
+    /**
+     * Whether an inline style can smuggle script or hijack the whole page.
+     */
+    protected static function isDangerousStyle($value)
+    {
+        $style = strtolower(html_entity_decode($value, ENT_QUOTES, 'UTF-8'));
+
+        return preg_match('/expression|javascript|vbscript|url\s*\(|behavior|-moz-binding|[<>]|position\s*:\s*fixed/', $style) === 1;
     }
 
     /**

@@ -118,12 +118,12 @@
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     </a>
                                     @if($appt->status === 'pending' || $appt->status === 'confirmed')
-                                        <a href="{{ route('customer.appointments.edit', $appt) }}"
+                                        <a href="{{ route('booking.edit', $appt) }}"
                                            class="text-gray-500 hover:text-brand-600"
                                            title="Chỉnh sửa">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M11.5 4.5a1.5 1.5 0 012.121 0l4.364 4.364a1.5 1.5 0 010 2.121l-2.083 2.083a12.061 12.061 0 01-1.242 3.062 12.061 12.061 0 01-3.062 1.242L11.5 4.5z"/></svg>
                                         </a>
-                                        <form method="POST" action="{{ route('customer.appointments.destroy', $appt) }}" class="inline" onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch này?')">
+                                        <form method="POST" action="{{ route('booking.destroy', $appt) }}" class="inline" onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch này?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-gray-500 hover:text-red-600" title="Hủy lịch">

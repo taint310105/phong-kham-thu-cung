@@ -21,7 +21,7 @@ class AppointmentController extends Controller
         $doctor = Auth::user();
 
         // Today's appointments
-        $todayAppointments = Appointment::with(['customer', 'pet', 'service'])
+        $todayAppointments = Appointment::with(['customer', 'pet', 'service', 'doctor'])
             ->where('doctor_id', $doctor->id)
             ->where('appointment_date', $today)
             ->orderBy('time_slot')
@@ -32,7 +32,7 @@ class AppointmentController extends Controller
         $weekStart = Carbon::today()->startOfWeek();
         $weekEnd = Carbon::today()->endOfWeek();
         
-        $weekAppointments = Appointment::with(['customer', 'pet', 'service'])
+        $weekAppointments = Appointment::with(['customer', 'pet', 'service', 'doctor'])
             ->where('doctor_id', $doctor->id)
             ->whereBetween('appointment_date', [$weekStart, $weekEnd])
             ->orderBy('appointment_date')
@@ -43,10 +43,10 @@ class AppointmentController extends Controller
         // Statistics
         $stats = [
             'today_total' => $todayAppointments->count(),
-            'today_pending' => $todayAppointments->get('pending')->count() ?? 0,
-            'today_confirmed' => $todayAppointments->get('confirmed')->count() ?? 0,
-            'today_in_progress' => $todayAppointments->get('in_progress')->count() ?? 0,
-            'today_completed' => $todayAppointments->get('completed')->count() ?? 0,
+            'today_pending' => $todayAppointments->get('pending')?->count() ?? 0,
+            'today_confirmed' => $todayAppointments->get('confirmed')?->count() ?? 0,
+            'today_in_progress' => $todayAppointments->get('in_progress')?->count() ?? 0,
+            'today_completed' => $todayAppointments->get('completed')?->count() ?? 0,
             'upcoming_week' => Appointment::where('doctor_id', $doctor->id)
                 ->where('appointment_date', '>', $today)
                 ->whereIn('status', ['pending', 'confirmed'])
