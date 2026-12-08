@@ -3,9 +3,14 @@
 @section('header')
     <div class="flex items-center justify-between">
         <h1 class="text-xl font-semibold text-gray-900">Quản lý lịch hẹn</h1>
-        <a href="{{ route('admin.dashboard') }}" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium transition-colors">
-            Về Dashboard
-        </a>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('admin.appointments.create') }}" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium transition-colors">
+                Tạo lịch hẹn
+            </a>
+            <a href="{{ route('admin.dashboard') }}" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium transition-colors">
+                Về Dashboard
+            </a>
+        </div>
     </div>
 @endsection
 

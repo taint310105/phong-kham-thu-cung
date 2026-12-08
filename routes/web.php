@@ -136,6 +136,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('nguoi-dung', AdminUserController::class)->names('users')->parameters(['nguoi-dung' => 'user']);
 
         // Appointments & Payments
+        Route::get('lich-hen/time-slots', [AdminAppointmentController::class, 'timeSlots'])->name('appointments.timeSlots');
         Route::resource('lich-hen', AdminAppointmentController::class)->names('appointments')->parameters(['lich-hen' => 'appointment']);
         Route::post('lich-hen/{appointment}/thanh-toan', [AdminAppointmentController::class, 'payment'])->name('appointments.payment');
     });

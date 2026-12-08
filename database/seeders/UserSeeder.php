@@ -13,98 +13,101 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Admin
-        User::create([
-            'name' => 'Nguyễn Thành Tài',
-            'email' => 'admin@phongkhamthucung.nauto.io.vn',
-            'password' => Hash::make('12345678'),
-            'phone' => '0901234567',
-            'address' => '123 Đường ABC, Quận 1, TP.HCM',
-            'role' => 'admin',
-            'avatar' => null,
-            'specialty' => null,
-            'bio' => null,
-            'email_verified_at' => now(),
-        ]);
+        $password = Hash::make('12345678');
 
-        // Doctors
-        User::create([
-            'name' => 'BS. Trần Minh Khang',
-            'email' => 'bs.khang@phongkhamthucung.nauto.io.vn',
-            'password' => Hash::make('12345678'),
-            'phone' => '0901234568',
-            'address' => '456 Đường XYZ, Quận 3, TP.HCM',
-            'role' => 'doctor',
-            'avatar' => 'doctors/khang.jpg',
-            'specialty' => 'Nội khoa & Chẩn đoán hình ảnh',
-            'bio' => 'Bác sĩ Trần Minh Khang có hơn 10 năm kinh nghiệm trong lĩnh vực nội khoa thú y và chẩn đoán hình ảnh. Ông từng công tác tại nhiều bệnh viện thú y lớn tại TP.HCM.',
-            'email_verified_at' => now(),
-        ]);
+        // Admin (keep existing)
+        User::updateOrCreate(
+            ['email' => 'admin@phongkhamthucung.nauto.io.vn'],
+            [
+                'name' => 'Nguyễn Thành Tài',
+                'password' => $password,
+                'phone' => '0901234567',
+                'address' => '123 Đường ABC, Quận 1, TP.HCM',
+                'role' => 'admin',
+                'avatar' => null,
+                'specialty' => null,
+                'bio' => null,
+                'email_verified_at' => now(),
+            ]
+        );
 
-        User::create([
-            'name' => 'BS. Lê Thị Thanh Trúc',
-            'email' => 'bs.truc@phongkhamthucung.nauto.io.vn',
-            'password' => Hash::make('12345678'),
-            'phone' => '0901234569',
-            'address' => '789 Đường DEF, Quận 7, TP.HCM',
-            'role' => 'doctor',
-            'avatar' => 'doctors/truc.jpg',
-            'specialty' => 'Ngoại khoa & Phẫu thuật thẩm mỹ thú cưng',
-            'bio' => 'Bác sĩ Lê Thị Thanh Trúc chuyên về ngoại khoa và phẫu thuật thẩm mỹ cho thú cưng. Bà đã thực hiện thành công hàng trăm ca phẫu thuật phức tạp.',
-            'email_verified_at' => now(),
-        ]);
+        // Doctors (4)
+        $doctors = [
+            [
+                'name' => 'BS. Trần Minh Anh',
+                'email' => 'bs.minhanh@phongkhamthucung.nauto.io.vn',
+                'phone' => '0901234568',
+                'address' => '456 Đường XYZ, Quận 3, TP.HCM',
+                'avatar' => 'doctors/doctor-tran-minh-anh.jpg',
+                'specialty' => 'Nội khoa & Chẩn đoán hình ảnh',
+                'bio' => 'Bác sĩ Trần Minh Anh có hơn 10 năm kinh nghiệm trong lĩnh vực nội khoa thú y và chẩn đoán hình ảnh. Tốt nghiệp Đại học Nông Lâm TP.HCM, từng công tác tại Bệnh viện Thú y lớn ở TP.HCM và Singapore. Chuyên về siêu âm, X-quang và điều trị bệnh nội khoa cho chó mèo.',
+            ],
+            [
+                'name' => 'BS. Lê Quốc Bảo',
+                'email' => 'bs.quocbao@phongkhamthucung.nauto.io.vn',
+                'phone' => '0901234569',
+                'address' => '789 Đường DEF, Quận 7, TP.HCM',
+                'avatar' => 'doctors/doctor-le-quoc-bao.jpg',
+                'specialty' => 'Ngoại khoa & Phẫu thuật',
+                'bio' => 'Bác sĩ Lê Quốc Bảo chuyên về phẫu thuật và ngoại khoa thú y. Ông đã thực hiện thành công hàng trăm ca phẫu thuật phức tạp: triệt sản, mổ đẻ, phẫu thuật xương khớp và cắt khối u. Kinh nghiệm 12 năm tại các bệnh viện thú y hàng đầu Việt Nam.',
+            ],
+            [
+                'name' => 'BS. Phạm Thu Hằng',
+                'email' => 'bs.thuhang@phongkhamthucung.nauto.io.vn',
+                'phone' => '0901234570',
+                'address' => '321 Đường GHI, Quận Bình Thạnh, TP.HCM',
+                'avatar' => 'doctors/doctor-pham-thu-hang.jpg',
+                'specialty' => 'Da liễu & Tai mũi họng',
+                'bio' => 'Bác sĩ Phạm Thu Hằng chuyên khoa da liễu và tai mũi họng cho thú cưng. Có kinh nghiệm 8 năm trong điều trị dị ứng, viêm da, nấm da và các bệnh lý tai. Từng đào tạo tại Thái Lan và Nhật Bản về kỹ thuật điều trị da liễu thú y hiện đại.',
+            ],
+            [
+                'name' => 'BS. Nguyễn Văn Đức',
+                'email' => 'bs.vanduc@phongkhamthucung.nauto.io.vn',
+                'phone' => '0901234571',
+                'address' => '654 Đường JKL, Quận Phú Nhuận, TP.HCM',
+                'avatar' => 'doctors/doctor-nguyen-van-duc.jpg',
+                'specialty' => 'Tiêm phòng, Tim mạch & Dinh dưỡng',
+                'bio' => 'Bác sĩ Nguyễn Văn Đức - trưởng phòng khám, có hơn 15 năm kinh nghiệm. Chuyên về tiêm phòng, tim mạch và dinh dưỡng thú cưng. Ông là thành viên Hội Thú y Việt Nam, thường xuyên tham gia các hội thảo quốc tế về y học thú y dự phòng.',
+            ],
+        ];
 
-        User::create([
-            'name' => 'BS. Phạm Hoàng Nam',
-            'email' => 'bs.nam@phongkhamthucung.nauto.io.vn',
-            'password' => Hash::make('12345678'),
-            'phone' => '0901234570',
-            'address' => '321 Đường GHI, Quận Bình Thạnh, TP.HCM',
-            'role' => 'doctor',
-            'avatar' => 'doctors/nam.jpg',
-            'specialty' => 'Tiêm phòng, Ký sinh trùng & Dinh dưỡng',
-            'bio' => 'Bác sĩ Phạm Hoàng Nam chuyên về tiêm phòng, điều trị ký sinh trùng và tư vấn dinh dưỡng cho thú cưng. Ông rất am hiểu về các lịch tiêm chủng chuẩn quốc tế.',
-            'email_verified_at' => now(),
-        ]);
+        foreach ($doctors as $doctor) {
+            User::updateOrCreate(
+                ['email' => $doctor['email']],
+                array_merge($doctor, [
+                    'password' => $password,
+                    'role' => 'doctor',
+                    'email_verified_at' => now(),
+                ])
+            );
+        }
 
-        // Customers
-        User::create([
-            'name' => 'Võ Ngọc Lan Anh',
-            'email' => 'lananh.vo@gmail.com',
-            'password' => Hash::make('12345678'),
-            'phone' => '0912345678',
-            'address' => '101 Đường Nguyễn Trãi, Quận 5, TP.HCM',
-            'role' => 'customer',
-            'avatar' => null,
-            'specialty' => null,
-            'bio' => null,
-            'email_verified_at' => now(),
-        ]);
+        // Customers (10)
+        $customers = [
+            ['name' => 'Võ Ngọc Lan Anh', 'email' => 'lananh.vo@gmail.com', 'phone' => '0912345678', 'address' => '101 Đường Nguyễn Trãi, Quận 5, TP.HCM'],
+            ['name' => 'Đặng Quốc Bảo', 'email' => 'quocbao.dang@gmail.com', 'phone' => '0912345679', 'address' => '202 Đường Cách Mạng Tháng 8, Quận 10, TP.HCM'],
+            ['name' => 'Huỳnh Thị Mai Phương', 'email' => 'maiphuong.huynh@gmail.com', 'phone' => '0912345680', 'address' => '303 Đường Võ Văn Tần, Quận 3, TP.HCM'],
+            ['name' => 'Trần Văn Tuấn', 'email' => 'tuan.tran@gmail.com', 'phone' => '0912345681', 'address' => '404 Đường Lê Lợi, Quận 1, TP.HCM'],
+            ['name' => 'Nguyễn Thị Thu Hà', 'email' => 'thuha.nguyen@gmail.com', 'phone' => '0912345682', 'address' => '505 Đường Hai Bà Trưng, Quận 3, TP.HCM'],
+            ['name' => 'Phạm Minh Khang', 'email' => 'minhkhang.pham@gmail.com', 'phone' => '0912345683', 'address' => '606 Đường Điện Biên Phủ, Quận Bình Thạnh, TP.HCM'],
+            ['name' => 'Lê Thị Hồng Nhung', 'email' => 'hongnhung.le@gmail.com', 'phone' => '0912345684', 'address' => '707 Đường Nguyễn Huệ, Quận 1, TP.HCM'],
+            ['name' => 'Hoàng Văn Nam', 'email' => 'hoangnam@gmail.com', 'phone' => '0912345685', 'address' => '808 Đường Phan Xích Long, Quận Phú Nhuận, TP.HCM'],
+            ['name' => 'Bùi Thị Thanh Tâm', 'email' => 'thanhtam.bui@gmail.com', 'phone' => '0912345686', 'address' => '909 Đường Trần Hưng Đạo, Quận 5, TP.HCM'],
+            ['name' => 'Đỗ Hữu Phước', 'email' => 'huuphuoc.do@gmail.com', 'phone' => '0912345687', 'address' => '111 Đường Lý Thường Kiệt, Quận Tân Bình, TP.HCM'],
+        ];
 
-        User::create([
-            'name' => 'Đặng Quốc Bảo',
-            'email' => 'quocbao.dang@gmail.com',
-            'password' => Hash::make('12345678'),
-            'phone' => '0912345679',
-            'address' => '202 Đường Cách Mạng Tháng 8, Quận 10, TP.HCM',
-            'role' => 'customer',
-            'avatar' => null,
-            'specialty' => null,
-            'bio' => null,
-            'email_verified_at' => now(),
-        ]);
-
-        User::create([
-            'name' => 'Huỳnh Thị Mai Phương',
-            'email' => 'maiphuong.huynh@gmail.com',
-            'password' => Hash::make('12345678'),
-            'phone' => '0912345680',
-            'address' => '303 Đường Võ Văn Tần, Quận 3, TP.HCM',
-            'role' => 'customer',
-            'avatar' => null,
-            'specialty' => null,
-            'bio' => null,
-            'email_verified_at' => now(),
-        ]);
+        foreach ($customers as $customer) {
+            User::updateOrCreate(
+                ['email' => $customer['email']],
+                array_merge($customer, [
+                    'password' => $password,
+                    'role' => 'customer',
+                    'avatar' => null,
+                    'specialty' => null,
+                    'bio' => null,
+                    'email_verified_at' => now(),
+                ])
+            );
+        }
     }
 }

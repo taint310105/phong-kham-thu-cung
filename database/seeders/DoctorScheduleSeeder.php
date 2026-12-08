@@ -15,71 +15,101 @@ class DoctorScheduleSeeder extends Seeder
     {
         $doctors = User::where('role', 'doctor')->get()->keyBy('email');
 
-        // BS. Trần Minh Khang (bs.khang@...) - Làm việc Thứ 2-6: Sáng 8:00-12:00, Chiều 13:00-17:00
+        // BS. Trần Minh Anh - Thứ 2-6 (1-5), Full day: sáng 8:00-12:00, chiều 13:00-17:00
+        $doctor1 = $doctors['bs.minhanh@phongkhamthucung.nauto.io.vn'] ?? null;
+        if ($doctor1) {
+            foreach ([1, 2, 3, 4, 5] as $day) {
+                DoctorSchedule::updateOrCreate(
+                    ['doctor_id' => $doctor1->id, 'day_of_week' => $day, 'start_time' => '08:00:00'],
+                    ['end_time' => '12:00:00', 'is_available' => true]
+                );
+                DoctorSchedule::updateOrCreate(
+                    ['doctor_id' => $doctor1->id, 'day_of_week' => $day, 'start_time' => '13:00:00'],
+                    ['end_time' => '17:00:00', 'is_available' => true]
+                );
+            }
+        }
+
+        // BS. Lê Quốc Bảo - Thứ 2,3,5,6,7 (1,2,4,5,6), Full day
+        $doctor2 = $doctors['bs.quocbao@phongkhamthucung.nauto.io.vn'] ?? null;
+        if ($doctor2) {
+            foreach ([1, 2, 4, 5, 6] as $day) {
+                DoctorSchedule::updateOrCreate(
+                    ['doctor_id' => $doctor2->id, 'day_of_week' => $day, 'start_time' => '08:00:00'],
+                    ['end_time' => '12:00:00', 'is_available' => true]
+                );
+                DoctorSchedule::updateOrCreate(
+                    ['doctor_id' => $doctor2->id, 'day_of_week' => $day, 'start_time' => '13:00:00'],
+                    ['end_time' => '17:00:00', 'is_available' => true]
+                );
+            }
+        }
+
+        // BS. Phạm Thu Hằng - Thứ 3,4,5,6,7 (2,3,4,5,6), Only morning 8:00-12:00
+        $doctor3 = $doctors['bs.thuhang@phongkhamthucung.nauto.io.vn'] ?? null;
+        if ($doctor3) {
+            foreach ([2, 3, 4, 5, 6] as $day) {
+                DoctorSchedule::updateOrCreate(
+                    ['doctor_id' => $doctor3->id, 'day_of_week' => $day, 'start_time' => '08:00:00'],
+                    ['end_time' => '12:00:00', 'is_available' => true]
+                );
+            }
+        }
+
+        // BS. Nguyễn Văn Đức - Thứ 2-7 (1-6), Sáng 8:00-12:00 (Chief doctor, mornings only + consultation)
+        $doctor4 = $doctors['bs.vanduc@phongkhamthucung.nauto.io.vn'] ?? null;
+        if ($doctor4) {
+            foreach ([1, 2, 3, 4, 5, 6] as $day) {
+                DoctorSchedule::updateOrCreate(
+                    ['doctor_id' => $doctor4->id, 'day_of_week' => $day, 'start_time' => '08:00:00'],
+                    ['end_time' => '12:00:00', 'is_available' => true]
+                );
+                // Afternoon on Mon, Wed, Fri only
+                if (in_array($day, [1, 3, 5])) {
+                    DoctorSchedule::updateOrCreate(
+                        ['doctor_id' => $doctor4->id, 'day_of_week' => $day, 'start_time' => '13:00:00'],
+                        ['end_time' => '17:00:00', 'is_available' => true]
+                    );
+                }
+            }
+        }
+
+        // Legacy doctors (if exist from old seed) - add their schedules too for safety
         $khang = $doctors['bs.khang@phongkhamthucung.nauto.io.vn'] ?? null;
         if ($khang) {
-            $schedules = [
-                // Thứ 2 (1)
-                ['day_of_week' => 1, 'start_time' => '08:00:00', 'end_time' => '12:00:00'],
-                ['day_of_week' => 1, 'start_time' => '13:00:00', 'end_time' => '17:00:00'],
-                // Thứ 3 (2)
-                ['day_of_week' => 2, 'start_time' => '08:00:00', 'end_time' => '12:00:00'],
-                ['day_of_week' => 2, 'start_time' => '13:00:00', 'end_time' => '17:00:00'],
-                // Thứ 4 (3)
-                ['day_of_week' => 3, 'start_time' => '08:00:00', 'end_time' => '12:00:00'],
-                ['day_of_week' => 3, 'start_time' => '13:00:00', 'end_time' => '17:00:00'],
-                // Thứ 5 (4)
-                ['day_of_week' => 4, 'start_time' => '08:00:00', 'end_time' => '12:00:00'],
-                ['day_of_week' => 4, 'start_time' => '13:00:00', 'end_time' => '17:00:00'],
-                // Thứ 6 (5)
-                ['day_of_week' => 5, 'start_time' => '08:00:00', 'end_time' => '12:00:00'],
-                ['day_of_week' => 5, 'start_time' => '13:00:00', 'end_time' => '17:00:00'],
-            ];
-            foreach ($schedules as $s) {
-                DoctorSchedule::create([
-                    'doctor_id' => $khang->id,
-                    'day_of_week' => $s['day_of_week'],
-                    'start_time' => $s['start_time'],
-                    'end_time' => $s['end_time'],
-                    'is_available' => true,
-                ]);
+            foreach ([1, 2, 3, 4, 5] as $day) {
+                DoctorSchedule::updateOrCreate(
+                    ['doctor_id' => $khang->id, 'day_of_week' => $day, 'start_time' => '08:00:00'],
+                    ['end_time' => '12:00:00', 'is_available' => true]
+                );
+                DoctorSchedule::updateOrCreate(
+                    ['doctor_id' => $khang->id, 'day_of_week' => $day, 'start_time' => '13:00:00'],
+                    ['end_time' => '17:00:00', 'is_available' => true]
+                );
             }
         }
 
-        // BS. Lê Thị Thanh Trúc (bs.truc@...) - Làm việc Thứ 2,3,5,6,7: Sáng 8:00-12:00, Chiều 13:00-17:00 (Thứ 4 nghỉ)
         $truc = $doctors['bs.truc@phongkhamthucung.nauto.io.vn'] ?? null;
         if ($truc) {
-            $days = [1, 2, 4, 5, 6]; // Thứ 2,3,5,6,7
-            foreach ($days as $day) {
-                DoctorSchedule::create([
-                    'doctor_id' => $truc->id,
-                    'day_of_week' => $day,
-                    'start_time' => '08:00:00',
-                    'end_time' => '12:00:00',
-                    'is_available' => true,
-                ]);
-                DoctorSchedule::create([
-                    'doctor_id' => $truc->id,
-                    'day_of_week' => $day,
-                    'start_time' => '13:00:00',
-                    'end_time' => '17:00:00',
-                    'is_available' => true,
-                ]);
+            foreach ([1, 2, 4, 5, 6] as $day) {
+                DoctorSchedule::updateOrCreate(
+                    ['doctor_id' => $truc->id, 'day_of_week' => $day, 'start_time' => '08:00:00'],
+                    ['end_time' => '12:00:00', 'is_available' => true]
+                );
+                DoctorSchedule::updateOrCreate(
+                    ['doctor_id' => $truc->id, 'day_of_week' => $day, 'start_time' => '13:00:00'],
+                    ['end_time' => '17:00:00', 'is_available' => true]
+                );
             }
         }
 
-        // BS. Phạm Hoàng Nam (bs.nam@...) - Làm việc Thứ 3-7: Sáng 8:00-12:00 (Chỉ làm buổi sáng)
         $nam = $doctors['bs.nam@phongkhamthucung.nauto.io.vn'] ?? null;
         if ($nam) {
-            $days = [2, 3, 4, 5, 6]; // Thứ 3,4,5,6,7
-            foreach ($days as $day) {
-                DoctorSchedule::create([
-                    'doctor_id' => $nam->id,
-                    'day_of_week' => $day,
-                    'start_time' => '08:00:00',
-                    'end_time' => '12:00:00',
-                    'is_available' => true,
-                ]);
+            foreach ([2, 3, 4, 5, 6] as $day) {
+                DoctorSchedule::updateOrCreate(
+                    ['doctor_id' => $nam->id, 'day_of_week' => $day, 'start_time' => '08:00:00'],
+                    ['end_time' => '12:00:00', 'is_available' => true]
+                );
             }
         }
     }

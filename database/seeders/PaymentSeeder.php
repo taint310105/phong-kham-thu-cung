@@ -11,60 +11,41 @@ class PaymentSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     *
+     * One successful payment per paid appointment (completed / paid),
+     * alternating cash and bank transfer for realistic revenue data.
+     * Idempotent: existing payment for the appointment is replaced.
      */
     public function run(): void
     {
-        // Payment for Bé Bông - Khám tổng quát (paid)
-        $appointment1 = Appointment::whereHas('pet', fn($q) => $q->where('name', 'Bé Bông'))
-            ->whereHas('service', fn($q) => $q->where('slug', 'kham-benh-tong-quat'))
+        $appointments = Appointment::where('payment_status', 'paid')
             ->where('status', 'completed')
-            ->first();
+            ->orderBy('appointment_date')
+            ->orderBy('time_slot')
+            ->get();
 
-        if ($appointment1 && $appointment1->payment_status === 'paid') {
+        $methods = ['cash', 'bank_transfer'];
+
+        foreach ($appointments as $i => $appt) {
+            $method = $methods[$i % 2];
+            $prefix = $method === 'cash' ? 'PT' : 'CK';
+
+            $paidAt = Carbon::parse($appt->appointment_date)
+                ->setTimeFromTimeString($appt->time_slot)
+                ->addMinutes(30);
+
+            Payment::where('appointment_id', $appt->id)->delete();
+
             Payment::create([
-                'appointment_id' => $appointment1->id,
-                'payment_method' => 'cash',
-                'transaction_code' => 'PT-' . $appointment1->id . '-001',
-                'amount' => $appointment1->total_amount,
+                'appointment_id' => $appt->id,
+                'payment_method' => $method,
+                'transaction_code' => $prefix . '-' . $appt->id . '-' . str_pad($i + 1, 3, '0', STR_PAD_LEFT),
+                'amount' => $appt->total_amount,
                 'status' => 'success',
-                'notes' => 'Thanh toán tiền mặt tại quầy',
-                'paid_at' => Carbon::today()->setTime(9, 30),
-            ]);
-        }
-
-        // Payment for Miu Miu - Spa (paid)
-        $appointment2 = Appointment::whereHas('pet', fn($q) => $q->where('name', 'Miu Miu'))
-            ->whereHas('service', fn($q) => $q->where('slug', 'spa-cham-soc-long'))
-            ->where('status', 'completed')
-            ->first();
-
-        if ($appointment2 && $appointment2->payment_status === 'paid') {
-            Payment::create([
-                'appointment_id' => $appointment2->id,
-                'payment_method' => 'bank_transfer',
-                'transaction_code' => 'CK-' . $appointment2->id . '-002',
-                'amount' => $appointment2->total_amount,
-                'status' => 'success',
-                'notes' => 'Chuyển khoản qua MoMo, mã GD: MOMO123456',
-                'paid_at' => Carbon::yesterday()->setTime(14, 45),
-            ]);
-        }
-
-        // Payment for Lu Lu - Tiêm dại (paid)
-        $appointment3 = Appointment::whereHas('pet', fn($q) => $q->where('name', 'Lu Lu'))
-            ->whereHas('service', fn($q) => $q->where('slug', 'tiem-phong-dai'))
-            ->where('status', 'completed')
-            ->first();
-
-        if ($appointment3 && $appointment3->payment_status === 'paid') {
-            Payment::create([
-                'appointment_id' => $appointment3->id,
-                'payment_method' => 'cash',
-                'transaction_code' => 'PT-' . $appointment3->id . '-003',
-                'amount' => $appointment3->total_amount,
-                'status' => 'success',
-                'notes' => 'Thanh toán tiền mặt tại quầy',
-                'paid_at' => Carbon::today()->subDays(3)->setTime(8, 45),
+                'notes' => $method === 'cash'
+                    ? 'Thanh toán tiền mặt tại quầy'
+                    : 'Chuyển khoản ngân hàng / MoMo',
+                'paid_at' => $paidAt,
             ]);
         }
     }

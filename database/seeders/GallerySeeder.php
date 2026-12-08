@@ -10,32 +10,39 @@ class GallerySeeder extends Seeder
     /**
      * Run the database seeds.
      *
-     * These records mirror the live production data (2 banners + 4 gallery
-     * images already stored in storage/app/public) so that running
-     * `php artisan migrate:fresh --seed` never wipes the clinic's media.
+     * 3 hero banners (1600x900) + 6 gallery images (800x600) generated with
+     * the web-assets skill, brand palette teal #0D9488 / warm orange #EA580C.
      */
     public function run(): void
     {
         $galleries = [
-            // Banners (type: banner) - kept in sync with production
+            // Banners (type: banner) - 1600x900
             [
                 'title' => 'Chăm sóc tận tâm cho người bạn bốn chân của bạn',
-                'image_path' => 'banners/hero-clinic-dog.jpg',
+                'image_path' => 'banners/hero-vet-dog.jpg',
                 'type' => 'banner',
                 'link_url' => null,
                 'sort_order' => 1,
                 'is_active' => true,
             ],
             [
-                'title' => 'Đồng hành cùng sức khỏe thú cưng mỗi ngày',
-                'image_path' => 'banners/hero-clinic-cat.jpg',
+                'title' => 'Khám bệnh nhẹ nhàng cho mèo yêu của bạn',
+                'image_path' => 'banners/hero-cat-checkup.jpg',
                 'type' => 'banner',
                 'link_url' => null,
                 'sort_order' => 2,
                 'is_active' => true,
             ],
+            [
+                'title' => 'Đội ngũ bác sĩ tận tâm, yêu thương thú cưng',
+                'image_path' => 'banners/hero-clinic-team.jpg',
+                'type' => 'banner',
+                'link_url' => null,
+                'sort_order' => 3,
+                'is_active' => true,
+            ],
 
-            // Gallery images (type: gallery) - kept in sync with production
+            // Gallery images (type: gallery) - 800x600
             [
                 'title' => 'Khu vực tiếp đón',
                 'image_path' => 'gallery/reception.jpg',
@@ -53,19 +60,35 @@ class GallerySeeder extends Seeder
                 'is_active' => true,
             ],
             [
-                'title' => 'Spa & chăm sóc lông',
-                'image_path' => 'gallery/grooming.jpg',
+                'title' => 'Phòng phẫu thuật hiện đại',
+                'image_path' => 'gallery/surgery.jpg',
                 'type' => 'gallery',
                 'link_url' => null,
                 'sort_order' => 3,
                 'is_active' => true,
             ],
             [
-                'title' => 'Phòng phẫu thuật',
-                'image_path' => 'gallery/surgery.jpg',
+                'title' => 'Khu vực Spa & Chăm sóc lông',
+                'image_path' => 'gallery/grooming.jpg',
                 'type' => 'gallery',
                 'link_url' => null,
                 'sort_order' => 4,
+                'is_active' => true,
+            ],
+            [
+                'title' => 'Phòng xét nghiệm',
+                'image_path' => 'gallery/lab.jpg',
+                'type' => 'gallery',
+                'link_url' => null,
+                'sort_order' => 5,
+                'is_active' => true,
+            ],
+            [
+                'title' => 'Khu vực chờ thoải mái',
+                'image_path' => 'gallery/waiting.jpg',
+                'type' => 'gallery',
+                'link_url' => null,
+                'sort_order' => 6,
                 'is_active' => true,
             ],
         ];

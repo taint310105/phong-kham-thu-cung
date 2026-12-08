@@ -16,6 +16,7 @@ class Appointment extends Model
         'status',
         'total_amount',
         'payment_status',
+        'notes',
     ];
 
     protected $casts = [
