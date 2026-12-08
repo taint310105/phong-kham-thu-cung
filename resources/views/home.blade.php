@@ -1,5 +1,7 @@
 @extends('layouts.master')
 
+@php use Illuminate\Support\Str; @endphp
+
 @section('title', $seo['title'])
 @section('meta_description', $seo['meta_description'])
 @section('meta_keywords', $seo['meta_keywords'])

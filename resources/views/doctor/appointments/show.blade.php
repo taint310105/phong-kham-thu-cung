@@ -1,5 +1,7 @@
 @extends('layouts.master')
 
+@php use Illuminate\Support\Str; @endphp
+
 @section('title', 'Chi tiết lịch hẹn - ' . config('app.name'))
 
 @section('content')

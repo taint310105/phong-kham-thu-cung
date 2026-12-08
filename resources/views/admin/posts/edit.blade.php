@@ -1,5 +1,7 @@
 @extends('layouts.admin')
 
+@php use Illuminate\Support\Str; @endphp
+
 @section('header')
     <div class="flex items-center justify-between">
         <h1 class="text-xl font-semibold text-gray-900">Chỉnh sửa bài viết: {{ Str::limit($post->title, 50) }}</h1>

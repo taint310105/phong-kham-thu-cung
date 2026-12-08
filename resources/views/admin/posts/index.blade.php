@@ -1,5 +1,7 @@
 @extends('layouts.admin')
 
+@php use Illuminate\Support\Str; @endphp
+
 @section('header')
     <div class="flex items-center justify-between">
         <h1 class="text-xl font-semibold text-gray-900">Quản lý bài viết</h1>
