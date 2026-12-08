@@ -59,21 +59,12 @@ Route::prefix('thu-vien-anh')->name('gallery.')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'verified'])->prefix('dat-lich')->name('booking.')->group(function () {
-    Route::get('/', function () {
-        return view('booking.create');
-    })->name('create');
-    Route::post('/', function () {
-        return redirect()->route('customer.dashboard')->with('success', 'Đặt lịch thành công!');
-    })->name('store');
-    Route::get('/{appointment}/edit', function () {
-        return view('booking.edit');
-    })->name('edit');
-    Route::put('/{appointment}', function () {
-        return redirect()->route('customer.dashboard')->with('success', 'Cập nhật lịch thành công!');
-    })->name('update');
-    Route::delete('/{appointment}', function () {
-        return redirect()->route('customer.dashboard')->with('success', 'Hủy lịch thành công!');
-    })->name('destroy');
+    Route::get('/', [App\Http\Controllers\Customer\AppointmentController::class, 'create'])->name('create');
+    Route::post('/', [App\Http\Controllers\Customer\AppointmentController::class, 'store'])->name('store');
+    Route::post('/get-time-slots', [App\Http\Controllers\Customer\AppointmentController::class, 'getTimeSlots'])->name('getTimeSlots');
+    Route::get('/{appointment}/edit', [App\Http\Controllers\Customer\AppointmentController::class, 'edit'])->name('edit');
+    Route::put('/{appointment}', [App\Http\Controllers\Customer\AppointmentController::class, 'update'])->name('update');
+    Route::delete('/{appointment}', [App\Http\Controllers\Customer\AppointmentController::class, 'destroy'])->name('destroy');
 });
 
 /*
@@ -98,11 +89,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Customer Dashboard (placeholder - Phase 3)
+    // Customer Dashboard (Phase 3)
     Route::middleware('role:customer')->prefix('tai-khoan')->name('customer.')->group(function () {
         Route::get('/', function () {
             return view('customer.dashboard');
         })->name('dashboard');
+
+        Route::resource('pets', \App\Http\Controllers\Customer\PetController::class)->names('pets');
+        Route::resource('appointments', \App\Http\Controllers\Customer\AppointmentController::class)->only(['index', 'show'])->names('appointments');
     });
 
     // Doctor Dashboard (placeholder - Phase 4)
