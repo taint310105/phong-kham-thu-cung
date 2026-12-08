@@ -11,7 +11,7 @@
                 <p class="text-gray-600 mt-1">{{ $medicalRecord->appointment->pet->name }} - {{ $medicalRecord->created_at->format('d/m/Y H:i') }}</p>
             </div>
             <div class="flex space-x-2">
-                <a href="{{ route('doctor.medical-records.edit', $medicalRecord) }}" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm font-medium transition-colors">
+                <a href="{{ route('doctor.medical-records.edit', $medicalRecord) }}" class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors">
                     Chỉnh sửa
                 </a>
                 <a href="{{ route('doctor.medical-records.index') }}" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium transition-colors">
@@ -25,8 +25,8 @@
             <div class="p-6 border-b border-gray-100">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-4">
-                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                            <svg class="h-6 w-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <div class="w-12 h-12 bg-brand-100 rounded-lg flex items-center justify-center">
+                            <svg class="h-6 w-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         </div>
                         <div>
                             <h2 class="text-xl font-bold text-gray-900">Bệnh án #{{ $medicalRecord->id }}</h2>
@@ -34,7 +34,7 @@
                         </div>
                     </div>
                     <div class="text-right">
-                        <a href="{{ route('doctor.appointments.show', $medicalRecord->appointment) }}" class="text-sm text-blue-600 hover:text-blue-700">Xem lịch hẹn</a>
+                        <a href="{{ route('doctor.appointments.show', $medicalRecord->appointment) }}" class="text-sm text-brand-600 hover:text-brand-700">Xem lịch hẹn</a>
                     </div>
                 </div>
             </div>
@@ -84,13 +84,13 @@
                         @if($medicalRecord->doctor->avatar)
                             <img src="{{ asset('storage/' . $medicalRecord->doctor->avatar) }}" alt="" class="w-10 h-10 rounded-full object-cover">
                         @else
-                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                                <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            <div class="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center">
+                                <svg class="h-5 w-5 text-brand-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
                             </div>
                         @endif
                         <div>
                             <p class="font-semibold text-gray-900">BS. {{ $medicalRecord->doctor->name }}</p>
-                            <p class="text-sm text-blue-600">{{ $medicalRecord->doctor->specialty }}</p>
+                            <p class="text-sm text-brand-600">{{ $medicalRecord->doctor->specialty }}</p>
                         </div>
                     </div>
                 </div>
@@ -165,8 +165,8 @@
             </div>
             <div class="divide-y divide-gray-100">
                 <div class="p-6 flex items-start space-x-4">
-                    <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <div class="w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </div>
                     <div>
                         <p class="font-medium text-gray-900">Bệnh án được tạo</p>
@@ -175,8 +175,8 @@
                 </div>
                 @if($medicalRecord->updated_at->diffInMinutes($medicalRecord->created_at) > 5)
                 <div class="p-6 flex items-start space-x-4">
-                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M11.5 4.5a1.5 1.5 0 012.121 0l4.364 4.364a1.5 1.5 0 010 2.121l-2.083 2.083a12.061 12.061 0 01-1.242 3.062 12.061 12.061 0 01-3.062 1.242L11.5 4.5z"/></svg>
+                    <div class="w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M11.5 4.5a1.5 1.5 0 012.121 0l4.364 4.364a1.5 1.5 0 010 2.121l-2.083 2.083a12.061 12.061 0 01-1.242 3.062 12.061 12.061 0 01-3.062 1.242L11.5 4.5z"/></svg>
                     </div>
                     <div>
                         <p class="font-medium text-gray-900">Bệnh án được cập nhật</p>

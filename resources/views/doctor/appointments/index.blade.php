@@ -29,10 +29,10 @@
                 <div class="flex-1">
                     <input type="text" name="search" value="{{ request('search') }}"
                            placeholder="Tìm kiếm tên thú cưng, chủ nuôi..."
-                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
                 </div>
 
-                <select name="status" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <select name="status" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
                     <option value="">Tất cả trạng thái</option>
                     <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Chờ xác nhận</option>
                     <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Đã xác nhận</option>
@@ -42,13 +42,13 @@
                 </select>
 
                 <input type="date" name="date_from" value="{{ request('date_from') }}"
-                       class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                       class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                        placeholder="Từ ngày">
                 <input type="date" name="date_to" value="{{ request('date_to') }}"
-                       class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                       class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                        placeholder="Đến ngày">
 
-                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium transition-colors">
+                <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors">
                     Lọc
                 </button>
                 <a href="{{ route('doctor.appointments.list') }}" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium transition-colors">
@@ -107,8 +107,8 @@
                                     @php
                                         $statusColors = [
                                             'pending' => 'bg-yellow-100 text-yellow-800',
-                                            'confirmed' => 'bg-blue-100 text-blue-800',
-                                            'in_progress' => 'bg-purple-100 text-purple-800',
+                                            'confirmed' => 'bg-brand-100 text-brand-800',
+                                            'in_progress' => 'bg-brand-100 text-brand-800',
                                             'completed' => 'bg-green-100 text-green-800',
                                             'cancelled' => 'bg-red-100 text-red-800',
                                         ];
@@ -138,7 +138,7 @@
                                 </td>
                                 <td class="px-4 py-4 text-right space-x-2">
                                     <a href="{{ route('doctor.appointments.show', $appt) }}"
-                                       class="text-gray-500 hover:text-blue-600"
+                                       class="text-gray-500 hover:text-brand-600"
                                        title="Xem chi tiết">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                     </a>
@@ -159,8 +159,8 @@
                                                     'in_progress' => 'Hoàn thành',
                                                 ];
                                                 $nextColors = [
-                                                    'pending' => 'bg-blue-100 text-blue-700 hover:bg-blue-200',
-                                                    'confirmed' => 'bg-purple-100 text-purple-700 hover:bg-purple-200',
+                                                    'pending' => 'bg-brand-100 text-brand-700 hover:bg-brand-200',
+                                                    'confirmed' => 'bg-brand-100 text-brand-700 hover:bg-brand-200',
                                                     'in_progress' => 'bg-green-100 text-green-700 hover:bg-green-200',
                                                 ];
                                             @endphp
@@ -172,7 +172,7 @@
                                     @endif
 
                                     @if(!$appt->medicalRecord && $appt->status === 'in_progress')
-                                        <a href="{{ route('doctor.appointments.createMedicalRecord', $appt) }}" class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors" title="Viết bệnh án">
+                                        <a href="{{ route('doctor.appointments.createMedicalRecord', $appt) }}" class="px-2 py-1 text-xs bg-brand-100 text-brand-700 rounded hover:bg-brand-200 transition-colors" title="Viết bệnh án">
                                             Bệnh án
                                         </a>
                                     @endif
@@ -192,7 +192,7 @@
                     <svg class="h-16 w-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     <h3 class="text-lg font-medium text-gray-900 mb-1">Không tìm thấy lịch hẹn nào</h3>
                     @if(request('search') || request('status') || request('date_from') || request('date_to'))
-                        <a href="{{ route('doctor.appointments.list') }}" class="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium transition-colors">
+                        <a href="{{ route('doctor.appointments.list') }}" class="mt-4 inline-flex items-center px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors">
                             Xóa bộ lọc
                         </a>
                     @endif

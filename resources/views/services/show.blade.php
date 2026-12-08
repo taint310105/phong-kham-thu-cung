@@ -39,64 +39,89 @@
 @endpush
 
 @section('content')
-{{-- Breadcrumb --}}
-<section class="bg-gray-50 py-4">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav class="flex items-center space-x-2 text-sm" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="text-gray-500 hover:text-emerald-600">Trang chủ</a>
-            <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
-            <a href="{{ route('services.index') }}" class="text-gray-500 hover:text-emerald-600">Dịch vụ</a>
-            <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/></svg>
-            <span class="text-gray-900 font-medium">{{ $service->name }}</span>
-        </nav>
-    </div>
-</section>
+@include('partials.breadcrumbs', ['items' => [
+    ['label' => 'Trang chủ', 'url' => route('home')],
+    ['label' => 'Dịch vụ', 'url' => route('services.index')],
+    ['label' => $service->name],
+]])
+
+@php
+    $categoryLabel = [
+        'exam' => 'Khám bệnh',
+        'vaccine' => 'Tiêm phòng',
+        'spa' => 'Spa & Chăm sóc',
+        'specialist' => 'Chuyên khoa',
+        'dental' => 'Nha khoa',
+    ][$service->category] ?? ucfirst((string) $service->category);
+@endphp
 
 {{-- Service Header --}}
-<section class="py-12 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid lg:grid-cols-2 gap-12 items-start">
-            <div>
-                @if($service->image)
-                    <img src="{{ asset('storage/' . $service->image) }}" alt="{{ $service->name }}" class="w-full aspect-[4/3] object-cover rounded-xl shadow-lg">
+<section class="bg-brand-50/40 py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+            <div class="card-clay overflow-hidden p-2">
+                @if ($service->image)
+                    <img src="{{ asset('storage/' . $service->image) }}"
+                         alt="{{ $service->name }}"
+                         class="aspect-[4/3] w-full rounded-3xl object-cover"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                    <div class="hidden aspect-[4/3] w-full place-items-center rounded-3xl bg-gradient-to-br from-brand-100 to-brand-200/60 text-brand-500">
+                        <svg class="h-24 w-24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                    </div>
                 @else
-                    <div class="w-full aspect-[4/3] bg-gradient-to-br from-emerald-100 to-teal-100 rounded-xl flex items-center justify-center">
-                        <svg class="h-24 w-24 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <div class="grid aspect-[4/3] w-full place-items-center rounded-3xl bg-gradient-to-br from-brand-100 via-brand-50 to-white text-brand-500">
+                        <div class="text-center">
+                            <svg class="mx-auto h-24 w-24" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                            <p class="mt-3 font-display text-lg font-bold text-brand-700">{{ $service->name }}</p>
+                        </div>
                     </div>
                 @endif
             </div>
 
             <div>
-                <div class="flex items-center space-x-2 mb-4">
-                    <span class="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-medium">
-                        {{ $service->category === 'exam' ? 'Khám bệnh' : ($service->category === 'vaccine' ? 'Tiêm phòng' : 'Spa & Chăm sóc') }}
-                    </span>
-                </div>
+                <span class="badge-soft">{{ $categoryLabel }}</span>
 
-                <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">{{ $service->name }}</h1>
+                <h1 class="mt-4 text-3xl font-bold text-slate-900 sm:text-4xl">{{ $service->name }}</h1>
 
-                <div class="flex flex-wrap items-center gap-6 mb-6">
-                    <div class="flex items-center text-gray-600">
-                        <svg class="h-5 w-5 text-emerald-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span class="font-medium">{{ $service->duration_minutes }} phút</span>
+                <div class="mt-6 flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 shadow-clay-sm">
+                        <span class="grid h-9 w-9 place-items-center rounded-xl bg-brand-100 text-brand-700">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </span>
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Thời lượng</p>
+                            <p class="font-bold text-slate-900">{{ $service->duration_minutes }} phút</p>
+                        </div>
                     </div>
-                    <div class="flex items-center text-gray-600">
-                        <svg class="h-5 w-5 text-emerald-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span class="font-medium text-2xl text-emerald-600">{{ number_format($service->price) }}đ</span>
+
+                    <div class="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 shadow-clay-sm">
+                        <span class="grid h-9 w-9 place-items-center rounded-xl bg-accent-100 text-accent-600">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </span>
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Chi phí</p>
+                            <p class="font-bold text-accent-600">{{ number_format($service->price) }}đ</p>
+                        </div>
                     </div>
                 </div>
 
-                <div class="prose prose-emerald max-w-none mb-6">
-                    <p class="text-gray-600 leading-relaxed">{{ $service->description ?? 'Chi tiết dịch vụ đang được cập nhật. Vui lòng liên hệ để biết thêm thông tin.' }}</p>
+                <div class="mt-6 leading-relaxed text-slate-600">
+                    {{ $service->description ?? 'Chi tiết dịch vụ đang được cập nhật. Vui lòng liên hệ để biết thêm thông tin.' }}
                 </div>
 
-                <div class="flex flex-wrap gap-4">
-                    <a href="{{ route('booking.create', ['service' => $service->id]) }}" class="px-8 py-3 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors text-lg">
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="{{ route('booking.create', ['service' => $service->id]) }}" class="btn-primary px-7 py-3.5 text-base">
                         Đặt lịch ngay
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </a>
-                    <a href="{{ route('services.index') }}" class="px-8 py-3 border-2 border-emerald-600 text-emerald-600 font-semibold rounded-lg hover:bg-emerald-50 transition-colors text-lg">
+                    <a href="{{ route('services.index') }}" class="btn-outline px-7 py-3.5 text-base">
                         Xem dịch vụ khác
                     </a>
+                </div>
+
+                <div class="mt-6 flex items-start gap-3 rounded-2xl border border-brand-100 bg-white p-4 text-sm text-slate-600">
+                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <p>Chi phí minh bạch, được tư vấn rõ ràng trước khi thực hiện. Không phát sinh phí ngoài báo giá.</p>
                 </div>
             </div>
         </div>
@@ -104,45 +129,59 @@
 </section>
 
 {{-- Related Services --}}
-@if($relatedServices->count() > 0)
-<section class="py-12 bg-gray-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 class="text-2xl font-bold text-gray-900 mb-8">Dịch vụ liên quan</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            @foreach($relatedServices as $related)
-            <article class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-shadow duration-300">
-                @if($related->image)
-                    <img src="{{ asset('storage/' . $related->image) }}" alt="{{ $related->name }}" class="w-full h-40 object-cover">
-                @else
-                    <div class="w-full h-40 bg-gray-100 flex items-center justify-center">
-                        <svg class="h-10 w-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    </div>
-                @endif
-                <div class="p-4">
-                    <h3 class="font-semibold text-gray-900 mb-1">{{ $related->name }}</h3>
-                    <div class="flex items-center justify-between">
-                        <span class="text-lg font-bold text-emerald-600">{{ number_format($related->price) }}đ</span>
-                        <span class="text-gray-500 text-sm">{{ $related->duration_minutes }} phút</span>
-                    </div>
-                    <a href="{{ route('services.show', $related->slug) }}" class="mt-3 block w-full text-center px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium transition-colors">
-                        Xem chi tiết
-                    </a>
+@if ($relatedServices->count() > 0)
+    <section class="bg-white py-16 sm:py-20">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <span class="section-eyebrow">Có thể bạn cần</span>
+                    <h2 class="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">Dịch vụ liên quan</h2>
                 </div>
-            </article>
-            @endforeach
+                <a href="{{ route('services.index') }}" class="btn-outline w-fit shrink-0">Xem tất cả</a>
+            </div>
+
+            <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($relatedServices as $related)
+                    <article class="group flex flex-col overflow-hidden rounded-3xl border border-brand-100/80 bg-white shadow-clay-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-clay-lg">
+                        <div class="relative aspect-[16/10] overflow-hidden bg-brand-100">
+                            @if ($related->image)
+                                <img src="{{ asset('storage/' . $related->image) }}"
+                                     alt="{{ $related->name }}"
+                                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                     loading="lazy"
+                                     onerror="this.style.display='none'">
+                            @else
+                                <div class="grid h-full w-full place-items-center bg-gradient-to-br from-brand-100 to-brand-200/60 text-brand-500">
+                                    <svg class="h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                                </div>
+                            @endif
+                        </div>
+                        <div class="flex flex-1 flex-col p-6">
+                            <h3 class="font-bold text-slate-900">{{ $related->name }}</h3>
+                            <div class="mt-3 flex items-center justify-between">
+                                <span class="font-display text-lg font-bold text-brand-700">{{ number_format($related->price) }}đ</span>
+                                <span class="text-sm text-slate-400">{{ $related->duration_minutes }} phút</span>
+                            </div>
+                            <a href="{{ route('services.show', $related->slug) }}" class="btn-outline mt-5 w-full justify-center px-3 py-2 text-sm">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
         </div>
-    </div>
-</section>
+    </section>
 @endif
 
 {{-- CTA --}}
-<section class="py-16 bg-emerald-600 text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 class="text-3xl sm:text-4xl font-bold mb-4">Sẵn sàng đặt lịch?</h2>
-        <p class="text-emerald-100 text-lg mb-8 max-w-2xl mx-auto">Chọn khung giờ phù hợp và đặt lịch dịch vụ {{ $service->name }} ngay hôm nay</p>
-        <a href="{{ route('booking.create', ['service' => $service->id]) }}" class="inline-flex items-center px-8 py-3 bg-white text-emerald-600 font-semibold rounded-lg hover:bg-emerald-50 transition-colors text-lg">
+<section class="relative isolate overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-emerald-600 py-16 text-white">
+    <div class="pointer-events-none absolute inset-0 bg-dot-grid bg-[size:28px_28px] opacity-30" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+        <h2 class="text-3xl font-bold text-white sm:text-4xl">Sẵn sàng đặt lịch?</h2>
+        <p class="mx-auto mt-4 max-w-2xl text-lg text-brand-50/90">Chọn khung giờ phù hợp và đặt lịch dịch vụ {{ $service->name }} ngay hôm nay.</p>
+        <a href="{{ route('booking.create', ['service' => $service->id]) }}" class="btn-accent mt-8 px-8 py-3.5 text-base">
             Đặt lịch ngay
-            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </a>
     </div>
 </section>

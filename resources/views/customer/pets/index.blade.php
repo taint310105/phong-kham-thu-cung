@@ -45,7 +45,7 @@
                                 <h3 class="text-xl font-bold text-gray-900">{{ $pet->name }}</h3>
                                 <p class="text-gray-500 text-sm">{{ $pet->species }} - {{ $pet->breed }}</p>
                             </div>
-                            <span class="px-2 py-1 text-xs rounded-full {{ $pet->gender === 'male' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700' }}">
+                            <span class="px-2 py-1 text-xs rounded-full {{ $pet->gender === 'male' ? 'bg-brand-100 text-brand-700' : 'bg-pink-100 text-pink-700' }}">
                                 {{ $pet->gender === 'male' ? 'Đực' : 'Cái' }}
                             </span>
                         </div>

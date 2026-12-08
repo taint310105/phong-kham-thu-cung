@@ -3,8 +3,8 @@
     $showActions = $showActions ?? true;
     $statusColors = [
         'pending' => 'bg-yellow-100 text-yellow-800 border-yellow-200',
-        'confirmed' => 'bg-blue-100 text-blue-800 border-blue-200',
-        'in_progress' => 'bg-purple-100 text-purple-800 border-purple-200',
+        'confirmed' => 'bg-brand-100 text-brand-800 border-brand-200',
+        'in_progress' => 'bg-brand-100 text-brand-800 border-brand-200',
         'completed' => 'bg-green-100 text-green-800 border-green-200',
         'cancelled' => 'bg-red-100 text-red-800 border-red-200',
     ];
@@ -49,7 +49,7 @@
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="status" value="confirmed">
-                        <button type="submit" class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors" title="Xác nhận">
+                        <button type="submit" class="px-2 py-1 text-xs bg-brand-100 text-brand-700 rounded hover:bg-brand-200 transition-colors" title="Xác nhận">
                             Xác nhận
                         </button>
                     </form>
@@ -66,7 +66,7 @@
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="status" value="in_progress">
-                        <button type="submit" class="px-2 py-1 text-xs bg-purple-100 text-purple-700 rounded hover:bg-purple-200 transition-colors" title="Bắt đầu khám">
+                        <button type="submit" class="px-2 py-1 text-xs bg-brand-100 text-brand-700 rounded hover:bg-brand-200 transition-colors" title="Bắt đầu khám">
                             Khám
                         </button>
                     </form>
@@ -88,7 +88,7 @@
                         </button>
                     </form>
                     @if(!$appointment->medicalRecord)
-                        <a href="{{ route('doctor.appointments.createMedicalRecord', $appointment) }}" class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors" title="Viết bệnh án">
+                        <a href="{{ route('doctor.appointments.createMedicalRecord', $appointment) }}" class="px-2 py-1 text-xs bg-brand-100 text-brand-700 rounded hover:bg-brand-200 transition-colors" title="Viết bệnh án">
                             Bệnh án
                         </a>
                     @endif

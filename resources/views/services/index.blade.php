@@ -9,111 +9,139 @@
 @push('head')
     <style>
         .category-tab { transition: all 0.2s ease; }
-        .category-tab.active { background-color: #059669; color: white; }
-        .service-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
-        .service-card { transition: all 0.3s ease; }
+        .service-card:hover .service-media img { transform: scale(1.06); }
+        .service-media img { transition: transform 0.5s ease; }
     </style>
 @endpush
 
 @section('content')
-{{-- Page Header --}}
-<section class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white py-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h1 class="text-4xl sm:text-5xl font-bold mb-4">Dịch vụ của chúng tôi</h1>
-        <p class="text-xl text-emerald-100 max-w-2xl mx-auto">Đa dạng dịch vụ chăm sóc sức khỏe và làm đẹp cho thú cưng, đáp ứng mọi nhu cầu</p>
-    </div>
-</section>
+@php
+    $tabLabels = [
+        'exam' => ['label' => 'Khám bệnh', 'icon' => 'stethoscope'],
+        'vaccine' => ['label' => 'Tiêm phòng', 'icon' => 'syringe'],
+        'spa' => ['label' => 'Spa & Chăm sóc', 'icon' => 'sparkles'],
+        'specialist' => ['label' => 'Chuyên khoa', 'icon' => 'shield'],
+        'dental' => ['label' => 'Nha khoa', 'icon' => 'tooth'],
+    ];
+    $tabKeys = $services->keys()->all();
+    if (empty($tabKeys)) {
+        $tabKeys = ['exam', 'vaccine', 'spa'];
+    }
+@endphp
 
-{{-- Category Tabs --}}
-<section class="py-8 bg-white sticky top-16 z-40 border-b border-gray-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-wrap gap-2 justify-center" role="tablist" aria-label="Danh mục dịch vụ">
-            @foreach(['exam' => 'Khám bệnh', 'vaccine' => 'Tiêm phòng', 'spa' => 'Spa & Chăm sóc'] as $key => $label)
-                <button
-                    role="tab"
-                    aria-selected="{{ $key === 'exam' ? 'true' : 'false' }}"
-                    aria-controls="panel-{{ $key }}"
-                    id="tab-{{ $key }}"
-                    data-target="panel-{{ $key }}"
-                    class="category-tab px-6 py-2 rounded-full text-sm font-medium border-2 border-emerald-600 text-emerald-600 hover:bg-emerald-50 {{ $key === 'exam' ? 'active' : '' }}"
-                    @click="activeTab = '{{ $key }}'">
-                    {{ $label }}
-                </button>
+{{-- Page Header --}}
+@include('partials.page-hero', [
+    'eyebrow' => 'Dịch vụ thú y',
+    'title' => 'Dịch vụ của chúng tôi',
+    'subtitle' => 'Đa dạng dịch vụ chăm sóc sức khỏe và làm đẹp cho thú cưng, đáp ứng mọi nhu cầu',
+])
+
+<div x-data="serviceTabs">
+    {{-- Category Tabs --}}
+    <section class="sticky top-16 z-40 border-b border-brand-100/70 bg-white/90 py-4 backdrop-blur">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Danh mục dịch vụ">
+                @foreach ($tabKeys as $key)
+                    @php $tab = $tabLabels[$key] ?? ['label' => ucfirst($key), 'icon' => 'sparkles']; @endphp
+                    <button type="button"
+                            role="tab"
+                            :aria-selected="activeTab === '{{ $key }}' ? 'true' : 'false'"
+                            aria-controls="panel-{{ $key }}"
+                            id="tab-{{ $key }}"
+                            @click="activeTab = '{{ $key }}'"
+                            :class="activeTab === '{{ $key }}' ? 'bg-brand-600 text-white shadow-clay-sm' : 'bg-white text-slate-600 border-brand-200 hover:border-brand-400 hover:text-brand-700'"
+                            class="category-tab inline-flex items-center gap-2 rounded-full border-2 px-5 py-2 text-sm font-semibold">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        {{ $tab['label'] }}
+                    </button>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- Services Content --}}
+    <section class="bg-brand-50/40 py-14 sm:py-16">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            @foreach ($tabKeys as $key)
+                @php
+                    $tab = $tabLabels[$key] ?? ['label' => ucfirst($key), 'icon' => 'sparkles'];
+                    $items = $services[$key] ?? collect();
+                @endphp
+                <div id="panel-{{ $key }}" role="tabpanel" aria-labelledby="tab-{{ $key }}" x-show="activeTab === '{{ $key }}'" x-transition.opacity.duration.200ms>
+                    <div class="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900">{{ $tab['label'] }}</h2>
+                            <p class="mt-1 text-sm text-slate-500">Chọn dịch vụ phù hợp và đặt lịch trực tuyến.</p>
+                        </div>
+                        <span class="badge-soft w-fit">{{ $items->count() }} dịch vụ</span>
+                    </div>
+
+                    @if ($items->isNotEmpty())
+                        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            @foreach ($items as $service)
+                                <article class="service-card flex flex-col overflow-hidden rounded-3xl border border-brand-100/80 bg-white shadow-clay-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-clay-lg">
+                                    <div class="service-media relative aspect-[16/10] overflow-hidden bg-brand-100">
+                                        @if ($service->image)
+                                            <img src="{{ asset('storage/' . $service->image) }}"
+                                                 alt="{{ $service->name }}"
+                                                 class="h-full w-full object-cover"
+                                                 loading="lazy"
+                                                 onerror="this.style.display='none'">
+                                        @else
+                                            <div class="grid h-full w-full place-items-center bg-gradient-to-br from-brand-100 to-brand-200/60 text-brand-500">
+                                                <svg class="h-14 w-14" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                                            </div>
+                                        @endif
+                                        <span class="absolute left-4 top-4 badge-soft bg-white/90 backdrop-blur">{{ $tab['label'] }}</span>
+                                    </div>
+
+                                    <div class="flex flex-1 flex-col p-6">
+                                        <h3 class="text-lg font-bold text-slate-900">{{ $service->name }}</h3>
+                                        <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-500 line-clamp-3">{{ $service->description }}</p>
+
+                                        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                                            <div>
+                                                <p class="font-display text-xl font-bold text-brand-700">{{ number_format($service->price) }}đ</p>
+                                                <p class="text-xs text-slate-400">{{ $service->duration_minutes }} phút</p>
+                                            </div>
+                                            <div class="flex gap-2">
+                                                <a href="{{ route('services.show', $service->slug) }}" class="rounded-full border-2 border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50">Chi tiết</a>
+                                                <a href="{{ route('booking.create', ['service' => $service->id]) }}" class="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700">Đặt lịch</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="card-clay mx-auto max-w-xl p-10 text-center">
+                            <span class="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-brand-100 text-brand-600">
+                                <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                            </span>
+                            <h3 class="mt-5 text-xl font-bold text-slate-900">Danh mục đang được cập nhật</h3>
+                            <p class="mt-2 text-slate-500">Vui lòng liên hệ hotline để được tư vấn dịch vụ phù hợp.</p>
+                            <a href="tel:0281234567" class="btn-primary mt-6 px-6 py-3">Gọi tư vấn</a>
+                        </div>
+                    @endif
+                </div>
             @endforeach
         </div>
-    </div>
-</section>
-
-{{-- Services Content --}}
-<section class="py-12 bg-gray-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        @foreach(['exam' => ['label' => 'Khám bệnh', 'icon' => 'stethoscope', 'color' => 'blue'], 'vaccine' => ['label' => 'Tiêm phòng', 'icon' => 'syringe', 'color' => 'green'], 'spa' => ['label' => 'Spa & Chăm sóc', 'icon' => 'sparkles', 'color' => 'purple']] as $key => $category)
-            <div id="panel-{{ $key }}" role="tabpanel" aria-labelledby="tab-{{ $key }}" x-show="activeTab === '{{ $key }}'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform translate-y-2" x-transition:enter-end="opacity-100 transform translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 transform translate-y-0" x-transition:leave-end="opacity-0 transform -translate-y-2" class="{{ $key !== 'exam' ? 'hidden' : '' }}">
-                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
-                    <span class="w-10 h-10 rounded-lg bg-{{ $category['color'] }}-100 text-{{ $category['color'] }}-600 flex items-center justify-center mr-3">
-                        @if($category['icon'] === 'stethoscope')
-                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                        @elseif($category['icon'] === 'syringe')
-                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010.986 9H7a2 2 0 00-2 2v4a2 2 0 002 2h4a2 2 0 002-2v-.5a1 1 0 011-1h.5a1 1 0 011 1v.5a2 2 0 002 2h4a2 2 0 002-2v-4a2 2 0 00-2-2h-3.5a1 1 0 01-.862-1.5l3.197-2.132a1 1 0 00-.338-1.342 1 1 0 00-1.342.338z"/></svg>
-                        @else
-                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.52 0-1.029.212-1.39.563a6.195 6.195 0 00-.29 2.866L5 14.5M9.75 3.104c.52 0-1.029.212-1.39.563a6.195 6.195 0 01.29 2.866l-2.81 8.436M15 15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12.75V6.563c0-1.027.54-1.955 1.357-2.431a25.054 25.054 0 014.478 0A2.237 2.237 0 0110.5 4.5h.113M15 15l3-3m0 0l-3-3m3 3H9"/></svg>
-                        @endif
-                    </span>
-                    {{ $category['label'] }}
-                </h2>
-
-                @if(isset($services[$key]))
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        @foreach($services[$key] as $service)
-                        <article class="service-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                            @if($service->image)
-                                <img src="{{ asset('storage/' . $service->image) }}" alt="{{ $service->name }}" class="w-full h-48 object-cover">
-                            @else
-                                <div class="w-full h-48 bg-gray-100 flex items-center justify-center">
-                                    <svg class="h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                </div>
-                            @endif
-                            <div class="p-6">
-                                <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ $service->name }}</h3>
-                                <p class="text-gray-600 mb-4 line-clamp-3">{{ $service->description }}</p>
-                                <div class="flex items-center justify-between mb-4">
-                                    <span class="text-2xl font-bold text-emerald-600">{{ number_format($service->price) }}đ</span>
-                                    <span class="text-gray-500 text-sm">{{ $service->duration_minutes }} phút</span>
-                                </div>
-                                <div class="flex gap-2">
-                                    <a href="{{ route('services.show', $service->slug) }}" class="flex-1 px-4 py-2 border-2 border-emerald-600 text-emerald-600 font-medium rounded-lg text-center hover:bg-emerald-50 transition-colors">
-                                        Chi tiết
-                                    </a>
-                                    <a href="{{ route('booking.create', ['service' => $service->id]) }}" class="flex-1 px-4 py-2 bg-emerald-600 text-white font-medium rounded-lg text-center hover:bg-emerald-700 transition-colors">
-                                        Đặt lịch
-                                    </a>
-                                </div>
-                            </div>
-                        </article>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="text-center py-12">
-                        <svg class="h-16 w-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <p class="text-gray-500">Chưa có dịch vụ nào trong danh mục này</p>
-                    </div>
-                @endif
-            </div>
-        @endforeach
-    </div>
-</section>
+    </section>
+</div>
 
 {{-- CTA --}}
-<section class="py-16 bg-emerald-600 text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 class="text-3xl sm:text-4xl font-bold mb-4">Chưa tìm thấy dịch vụ phù hợp?</h2>
-        <p class="text-emerald-100 text-lg mb-8 max-w-2xl mx-auto">Liên hệ với chúng tôi để được tư vấn dịch vụ chuyên biệt cho thú cưng của bạn</p>
-        <a href="{{ route('contact') }}" class="inline-flex items-center px-8 py-3 bg-white text-emerald-600 font-semibold rounded-lg hover:bg-emerald-50 transition-colors text-lg">
+<section class="relative isolate overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-emerald-600 py-16 text-white">
+    <div class="pointer-events-none absolute inset-0 bg-dot-grid bg-[size:28px_28px] opacity-30" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+        <h2 class="text-3xl font-bold text-white sm:text-4xl">Chưa tìm thấy dịch vụ phù hợp?</h2>
+        <p class="mx-auto mt-4 max-w-2xl text-lg text-brand-50/90">Liên hệ với chúng tôi để được tư vấn dịch vụ chuyên biệt cho thú cưng của bạn.</p>
+        <a href="{{ route('contact') }}" class="btn-accent mt-8 px-8 py-3.5 text-base">
             Liên hệ tư vấn
-            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </a>
     </div>
 </section>
+@endsection
 
 @push('scripts')
     <script>
@@ -122,7 +150,7 @@
                 activeTab: 'exam',
                 init() {
                     const hash = window.location.hash.slice(1);
-                    if (['exam', 'vaccine', 'spa'].includes(hash)) {
+                    if (@json($tabKeys).includes(hash)) {
                         this.activeTab = hash;
                     }
                 }

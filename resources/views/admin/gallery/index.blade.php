@@ -53,7 +53,7 @@
                 </div>
                 <div class="p-3 space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="px-2 py-1 text-xs rounded-full {{ $gallery->type === 'banner' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700' }}">
+                        <span class="px-2 py-1 text-xs rounded-full {{ $gallery->type === 'banner' ? 'bg-brand-100 text-brand-700' : 'bg-brand-100 text-brand-700' }}">
                             {{ $gallery->type === 'banner' ? 'Banner' : 'Thư viện' }}
                         </span>
                         <span class="px-2 py-1 text-xs rounded-full {{ $gallery->is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700' }}">
@@ -63,7 +63,7 @@
                     <div class="text-xs text-gray-500">Thứ tự: {{ $gallery->sort_order }}</div>
                     <div class="flex space-x-2 pt-2 border-t border-gray-100">
                         <a href="{{ route('admin.gallery.edit', $gallery) }}"
-                           class="flex-1 text-center px-2 py-1 text-xs text-blue-600 hover:bg-blue-50 rounded"
+                           class="flex-1 text-center px-2 py-1 text-xs text-brand-600 hover:bg-brand-50 rounded"
                            title="Chỉnh sửa">
                             Sửa
                         </a>

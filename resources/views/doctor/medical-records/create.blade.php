@@ -45,7 +45,7 @@
                 <div>
                     <label for="symptoms" class="block text-sm font-medium text-gray-700 mb-1">Triệu chứng lâm sàng <span class="text-red-500">*</span></label>
                     <textarea name="symptoms" id="symptoms" rows="4" required
-                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                               placeholder="Mô tả triệu chứng: ho, sốt, nôn, tiêu chảy, chán ăn, khó thở..."></textarea>
                     @error('symptoms')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -55,7 +55,7 @@
                 <div>
                     <label for="diagnosis" class="block text-sm font-medium text-gray-700 mb-1">Chẩn đoán bệnh <span class="text-red-500">*</span></label>
                     <textarea name="diagnosis" id="diagnosis" rows="4" required
-                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                               placeholder="Chẩn đoán xác định hoặc chẩn đoán biệt..."></textarea>
                     @error('diagnosis')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -65,7 +65,7 @@
                 <div>
                     <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">Lời dặn của bác sĩ</label>
                     <textarea name="notes" id="notes" rows="3"
-                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                               placeholder="Lời khuyên chăm sóc, tái khám, chế độ ăn uống, chăm sóc sau phẫu thuật..."></textarea>
                     @error('notes')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -76,7 +76,7 @@
                     <label for="next_vaccine_date" class="block text-sm font-medium text-gray-700 mb-1">Ngày tiêm mũi tiếp theo (nếu có)</label>
                     <input type="date" name="next_vaccine_date" id="next_vaccine_date"
                            min="{{ \Carbon\Carbon::tomorrow()->format('Y-m-d') }}"
-                           class="w-full max-w-xs px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                           class="w-full max-w-xs px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
                     <p class="mt-1 text-sm text-gray-500">Để trống nếu không cần thiết lập lịch tiêm nhắc. Hệ thống sẽ tự động gửi email nhắc nhở trước 1-3 ngày.</p>
                     @error('next_vaccine_date')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -87,7 +87,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-lg font-semibold text-gray-900">Đơn thuốc</h3>
-                        <button type="button" @click="addPrescription()" class="px-3 py-1 text-sm bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 font-medium transition-colors flex items-center">
+                        <button type="button" @click="addPrescription()" class="px-3 py-1 text-sm bg-brand-100 text-brand-700 rounded-lg hover:bg-brand-200 font-medium transition-colors flex items-center">
                             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                             Thêm thuốc
                         </button>
@@ -100,19 +100,19 @@
                                     <div class="md:col-span-2">
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Tên thuốc <span class="text-red-500">*</span></label>
                                         <input type="text" :name="`prescriptions[${index}][medicine_name]`" required
-                                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                                                placeholder="Ví dụ: Amoxicillin 500mg, Marbocyl 2%...">
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Số lượng <span class="text-red-500">*</span></label>
                                         <input type="number" :name="`prescriptions[${index}][quantity]`" required min="1"
-                                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                                                value="1">
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Đơn vị <span class="text-red-500">*</span></label>
                                         <select :name="`prescriptions[${index}][unit]`" required
-                                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
                                             <option value="viên">Viên</option>
                                             <option value="gói">Gói</option>
                                             <option value="ml">ml</option>
@@ -123,14 +123,14 @@
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Liều dùng <span class="text-red-500">*</span></label>
                                         <input type="text" :name="`prescriptions[${index}][dosage]`" required
-                                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                                                placeholder="Ví dụ: 1 viên x 2 lần/ngày">
                                     </div>
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-1">Cách dùng <span class="text-red-500">*</span></label>
                                     <textarea :name="`prescriptions[${index}][instructions]`" rows="2" required
-                                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                                               placeholder="Uống sau ăn 30 phút, chia 2 lần/ngày trong 7 ngày..."></textarea>
                                 </div>
                                 <div class="flex justify-end">
@@ -150,7 +150,7 @@
                 <a href="{{ route('doctor.appointments.show', $appointment) }}" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium transition-colors">
                     Hủy
                 </a>
-                <button type="submit" class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm font-medium transition-colors">
+                <button type="submit" class="px-6 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors">
                     <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                     Lưu bệnh án
                 </button>

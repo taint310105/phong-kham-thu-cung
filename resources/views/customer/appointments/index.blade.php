@@ -93,8 +93,8 @@
                                 <td class="px-4 py-4">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
                                         {{ $appt->status === 'pending' ? 'bg-yellow-100 text-yellow-800' : '' }}
-                                        {{ $appt->status === 'confirmed' ? 'bg-blue-100 text-blue-800' : '' }}
-                                        {{ $appt->status === 'in_progress' ? 'bg-purple-100 text-purple-800' : '' }}
+                                        {{ $appt->status === 'confirmed' ? 'bg-brand-100 text-brand-800' : '' }}
+                                        {{ $appt->status === 'in_progress' ? 'bg-brand-100 text-brand-800' : '' }}
                                         {{ $appt->status === 'completed' ? 'bg-green-100 text-green-800' : '' }}
                                         {{ $appt->status === 'cancelled' ? 'bg-red-100 text-red-800' : '' }}
                                         {{ $appt->status === 'cancelled' ? 'line-through' : '' }}">
@@ -119,7 +119,7 @@
                                     </a>
                                     @if($appt->status === 'pending' || $appt->status === 'confirmed')
                                         <a href="{{ route('customer.appointments.edit', $appt) }}"
-                                           class="text-gray-500 hover:text-blue-600"
+                                           class="text-gray-500 hover:text-brand-600"
                                            title="Chỉnh sửa">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M11.5 4.5a1.5 1.5 0 012.121 0l4.364 4.364a1.5 1.5 0 010 2.121l-2.083 2.083a12.061 12.061 0 01-1.242 3.062 12.061 12.061 0 01-3.062 1.242L11.5 4.5z"/></svg>
                                         </a>

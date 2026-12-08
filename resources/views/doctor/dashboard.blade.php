@@ -23,7 +23,7 @@
                     <p class="text-gray-600 mt-1">Chào BS. {{ auth()->user()->name }}, hôm nay {{ $today->format('l, d/m/Y') }}</p>
                 </div>
                 <div class="flex space-x-2">
-                    <a href="{{ route('doctor.appointments.list') }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium transition-colors">
+                    <a href="{{ route('doctor.appointments.list') }}" class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors">
                         Xem tất cả lịch hẹn
                     </a>
                 </div>
@@ -38,8 +38,8 @@
                         <p class="text-sm text-gray-500">Lịch hôm nay</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">{{ $stats['today_total'] }}</p>
                     </div>
-                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                        <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <div class="w-12 h-12 bg-brand-100 rounded-xl flex items-center justify-center">
+                        <svg class="h-6 w-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     </div>
                 </div>
             </div>
@@ -60,10 +60,10 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-500">Đã xác nhận</p>
-                        <p class="text-3xl font-bold text-blue-600 mt-1">{{ $stats['today_confirmed'] }}</p>
+                        <p class="text-3xl font-bold text-brand-600 mt-1">{{ $stats['today_confirmed'] }}</p>
                     </div>
-                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                        <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    <div class="w-12 h-12 bg-brand-100 rounded-xl flex items-center justify-center">
+                        <svg class="h-6 w-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                     </div>
                 </div>
             </div>
@@ -72,10 +72,10 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm text-gray-500">Đang khám</p>
-                        <p class="text-3xl font-bold text-purple-600 mt-1">{{ $stats['today_in_progress'] }}</p>
+                        <p class="text-3xl font-bold text-brand-600 mt-1">{{ $stats['today_in_progress'] }}</p>
                     </div>
-                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
-                        <svg class="h-6 w-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <div class="w-12 h-12 bg-brand-100 rounded-xl flex items-center justify-center">
+                        <svg class="h-6 w-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </div>
                 </div>
             </div>
@@ -104,10 +104,10 @@
                 <div class="px-6 py-4 flex items-center justify-between">
                     <div class="flex items-center space-x-4">
                         <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-                            <span class="text-gray-600 font-bold">{{ $schedule->start_time->format('H:i') }}-{{ $schedule->end_time->format('H:i') }}</span>
+                            <span class="text-gray-600 font-bold">{{ \Carbon\Carbon::parse($schedule->start_time)->format('H:i') }}-{{ \Carbon\Carbon::parse($schedule->end_time)->format('H:i') }}</span>
                         </div>
                         <div>
-                            <p class="font-medium text-gray-900">Ca {{ $schedule->start_time->format('H:i') < '12:00' ? 'Sáng' : 'Chiều' }}</p>
+                            <p class="font-medium text-gray-900">Ca {{ \Carbon\Carbon::parse($schedule->start_time)->format('H:i') < '12:00' ? 'Sáng' : 'Chiều' }}</p>
                         </div>
                     </div>
                 </div>
@@ -120,7 +120,7 @@
         <div class="bg-white rounded-xl shadow-sm border border-gray-100">
             <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                 <h2 class="text-lg font-semibold text-gray-900">Lịch hẹn hôm nay</h2>
-                <a href="{{ route('doctor.appointments.list', ['date_from' => $today->format('Y-m-d'), 'date_to' => $today->format('Y-m-d')]) }}" class="text-sm text-blue-600 hover:text-blue-700">Xem tất cả</a>
+                <a href="{{ route('doctor.appointments.list', ['date_from' => $today->format('Y-m-d'), 'date_to' => $today->format('Y-m-d')]) }}" class="text-sm text-brand-600 hover:text-brand-700">Xem tất cả</a>
             </div>
 
             @if($todayAppointments->isNotEmpty())
@@ -137,8 +137,8 @@
 
                     {{-- Confirmed --}}
                     @if($todayAppointments->has('confirmed'))
-                    <div class="px-6 py-4 bg-blue-50 border-b border-gray-100">
-                        <h3 class="text-sm font-semibold text-blue-800 uppercase tracking-wider">Đã xác nhận ({{ $todayAppointments['confirmed']->count() }})</h3>
+                    <div class="px-6 py-4 bg-brand-50 border-b border-gray-100">
+                        <h3 class="text-sm font-semibold text-brand-800 uppercase tracking-wider">Đã xác nhận ({{ $todayAppointments['confirmed']->count() }})</h3>
                     </div>
                     @foreach($todayAppointments['confirmed'] as $appt)
                     @include('doctor.appointments._card', ['appointment' => $appt, 'showActions' => true])
@@ -147,8 +147,8 @@
 
                     {{-- In Progress --}}
                     @if($todayAppointments->has('in_progress'))
-                    <div class="px-6 py-4 bg-purple-50 border-b border-gray-100">
-                        <h3 class="text-sm font-semibold text-purple-800 uppercase tracking-wider">Đang khám ({{ $todayAppointments['in_progress']->count() }})</h3>
+                    <div class="px-6 py-4 bg-brand-50 border-b border-gray-100">
+                        <h3 class="text-sm font-semibold text-brand-800 uppercase tracking-wider">Đang khám ({{ $todayAppointments['in_progress']->count() }})</h3>
                     </div>
                     @foreach($todayAppointments['in_progress'] as $appt)
                     @include('doctor.appointments._card', ['appointment' => $appt, 'showActions' => true])

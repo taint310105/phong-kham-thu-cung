@@ -12,7 +12,7 @@
             </div>
             <div class="flex space-x-2">
                 @if($appointment->status === 'pending' || $appointment->status === 'confirmed')
-                    <a href="{{ route('customer.appointments.edit', $appointment) }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium transition-colors">
+                    <a href="{{ route('customer.appointments.edit', $appointment) }}" class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors">
                         Chỉnh sửa
                     </a>
                     <form method="POST" action="{{ route('customer.appointments.destroy', $appointment) }}" class="inline" onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch này?')">
@@ -45,8 +45,8 @@
                     <div class="text-right">
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
                             {{ $appointment->status === 'pending' ? 'bg-yellow-100 text-yellow-800' : '' }}
-                            {{ $appointment->status === 'confirmed' ? 'bg-blue-100 text-blue-800' : '' }}
-                            {{ $appointment->status === 'in_progress' ? 'bg-purple-100 text-purple-800' : '' }}
+                            {{ $appointment->status === 'confirmed' ? 'bg-brand-100 text-brand-800' : '' }}
+                            {{ $appointment->status === 'in_progress' ? 'bg-brand-100 text-brand-800' : '' }}
                             {{ $appointment->status === 'completed' ? 'bg-green-100 text-green-800' : '' }}
                             {{ $appointment->status === 'cancelled' ? 'bg-red-100 text-red-800' : '' }}">
                             {{ $appointment->status === 'pending' ? 'Chờ xác nhận' : '' }}
@@ -90,13 +90,13 @@
                         @if($appointment->doctor->avatar)
                             <img src="{{ asset('storage/' . $appointment->doctor->avatar) }}" alt="" class="w-16 h-16 rounded-full object-cover">
                         @else
-                            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
-                                <svg class="h-8 w-8 text-blue-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            <div class="w-16 h-16 bg-brand-100 rounded-full flex items-center justify-center">
+                                <svg class="h-8 w-8 text-brand-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
                             </div>
                         @endif
                         <div>
                             <p class="font-semibold text-gray-900">BS. {{ $appointment->doctor->name }}</p>
-                            <p class="text-sm text-blue-600">{{ $appointment->doctor->specialty }}</p>
+                            <p class="text-sm text-brand-600">{{ $appointment->doctor->specialty }}</p>
                         </div>
                     </div>
                 </div>
@@ -211,8 +211,8 @@
                 </div>
                 @if($appointment->status !== 'pending')
                 <div class="p-6 flex items-start space-x-4">
-                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    <div class="w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                     </div>
                     <div>
                         <p class="font-medium text-gray-900">Đã xác nhận bởi phòng khám</p>
@@ -222,8 +222,8 @@
                 @endif
                 @if($appointment->medicalRecord)
                 <div class="p-6 flex items-start space-x-4">
-                    <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <div class="w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </div>
                     <div>
                         <p class="font-medium text-gray-900">Bác sĩ đã lập bệnh án</p>

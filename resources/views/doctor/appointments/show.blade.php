@@ -14,7 +14,7 @@
             </div>
             <div class="flex space-x-2">
                 @if($appointment->status === 'in_progress' && !$appointment->medicalRecord)
-                    <a href="{{ route('doctor.appointments.createMedicalRecord', $appointment) }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium transition-colors">
+                    <a href="{{ route('doctor.appointments.createMedicalRecord', $appointment) }}" class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors">
                         Viết bệnh án
                     </a>
                 @endif
@@ -34,8 +34,8 @@
             <div class="p-6 border-b border-gray-100">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-4">
-                        <div class="w-16 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                            <span class="text-blue-600 font-bold text-2xl">{{ $appointment->appointment_date->format('d') }}</span>
+                        <div class="w-16 h-12 bg-brand-100 rounded-lg flex items-center justify-center">
+                            <span class="text-brand-600 font-bold text-2xl">{{ $appointment->appointment_date->format('d') }}</span>
                         </div>
                         <div>
                             <h2 class="text-xl font-bold text-gray-900">{{ $appointment->service->name }}</h2>
@@ -46,8 +46,8 @@
                         @php
                             $statusColors = [
                                 'pending' => 'bg-yellow-100 text-yellow-800',
-                                'confirmed' => 'bg-blue-100 text-blue-800',
-                                'in_progress' => 'bg-purple-100 text-purple-800',
+                                'confirmed' => 'bg-brand-100 text-brand-800',
+                                'in_progress' => 'bg-brand-100 text-brand-800',
                                 'completed' => 'bg-green-100 text-green-800',
                                 'cancelled' => 'bg-red-100 text-red-800',
                             ];
@@ -121,8 +121,8 @@
                             @php
                                 $statusColors = [
                                     'pending' => 'bg-yellow-100 text-yellow-800',
-                                    'confirmed' => 'bg-blue-100 text-blue-800',
-                                    'in_progress' => 'bg-purple-100 text-purple-800',
+                                    'confirmed' => 'bg-brand-100 text-brand-800',
+                                    'in_progress' => 'bg-brand-100 text-brand-800',
                                     'completed' => 'bg-green-100 text-green-800',
                                     'cancelled' => 'bg-red-100 text-red-800',
                                 ];
@@ -161,7 +161,7 @@
         <div class="bg-white rounded-xl shadow-sm border border-gray-100 mb-6">
             <div class="p-6 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
                 <h2 class="text-lg font-semibold text-gray-900">Bệnh án điện tử</h2>
-                <a href="{{ route('doctor.medical-records.edit', $appointment->medicalRecord) }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium transition-colors">
+                <a href="{{ route('doctor.medical-records.edit', $appointment->medicalRecord) }}" class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors">
                     Chỉnh sửa
                 </a>
             </div>
@@ -226,7 +226,7 @@
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="status" value="in_progress">
-                        <button type="submit" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm font-medium transition-colors">
+                        <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors">
                             Bắt đầu khám
                         </button>
                     </form>

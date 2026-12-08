@@ -38,7 +38,7 @@
                     <div class="p-6 space-y-4">
                         <div class="flex items-center justify-between">
                             <span class="text-gray-500">Giới tính</span>
-                            <span class="font-medium px-2 py-1 rounded-full {{ $pet->gender === 'male' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700' }}">
+                            <span class="font-medium px-2 py-1 rounded-full {{ $pet->gender === 'male' ? 'bg-brand-100 text-brand-700' : 'bg-pink-100 text-pink-700' }}">
                                 {{ $pet->gender === 'male' ? 'Đực' : 'Cái' }}
                             </span>
                         </div>
@@ -96,7 +96,7 @@
                                 <div class="mt-1 flex space-x-2 justify-end">
                                     <a href="{{ route('customer.appointments.show', $appt) }}" class="text-sm text-emerald-600 hover:text-emerald-700">Chi tiết</a>
                                     @if($appt->status === 'pending' || $appt->status === 'confirmed')
-                                        <a href="{{ route('customer.appointments.edit', $appt) }}" class="text-sm text-blue-600 hover:text-blue-700">Sửa</a>
+                                        <a href="{{ route('customer.appointments.edit', $appt) }}" class="text-sm text-brand-600 hover:text-brand-700">Sửa</a>
                                         <form method="POST" action="{{ route('customer.appointments.destroy', $appt) }}" class="inline" onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch này?')">
                                             @csrf
                                             @method('DELETE')
@@ -191,7 +191,7 @@
                                     {{ $appt->status === 'completed' ? 'Hoàn thành' : 'Đã hủy' }}
                                 </span>
                                 @if($appt->payment)
-                                    <span class="ml-2 px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-700">
+                                    <span class="ml-2 px-3 py-1 text-xs rounded-full bg-brand-100 text-brand-700">
                                         Đã thanh toán
                                     </span>
                                 @endif

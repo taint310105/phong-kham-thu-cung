@@ -6,107 +6,139 @@
 @section('og_image', $seo['og_image'])
 @section('og_type', 'website')
 
+@section('content')
 {{-- Page Header --}}
-<section class="bg-gradient-to-r from-purple-600 to-indigo-700 text-white py-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h1 class="text-4xl sm:text-5xl font-bold mb-4">Thư viện hình ảnh</h1>
-        <p class="text-xl text-purple-100 max-w-2xl mx-auto">Không gian phòng khám, trang thiết bị, đội ngũ y tế và những khoảnh khắc chăm sóc thú cưng</p>
-    </div>
-</section>
+@include('partials.page-hero', [
+    'eyebrow' => 'Không gian phòng khám',
+    'title' => 'Thư viện hình ảnh',
+    'subtitle' => 'Không gian phòng khám, trang thiết bị, đội ngũ y tế và những khoảnh khắc chăm sóc thú cưng',
+])
 
 {{-- Banner Slider --}}
-@if($banners->count() > 0)
-<section class="py-8 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="relative" x-data="{ currentSlide: 0, interval: null }" x-init="interval = setInterval(() => next(), 5000)">
-            <div class="overflow-hidden rounded-xl shadow-lg">
-                <div class="flex" :style="{ transform: 'translateX(-' + (currentSlide * 100) + '%)' }" x-transition>
-                    @foreach($banners as $banner)
-                        <div class="w-full flex-shrink-0">
-                            @if($banner->image_path)
-                                <a href="{{ $banner->link_url ?? '#' }}">
-                                    <img src="{{ asset('storage/' . $banner->image_path) }}" alt="{{ $banner->title }}" class="w-full aspect-[16/9] object-cover">
+@if ($banners->count() > 0)
+    <section class="bg-white pt-12 sm:pt-16" aria-label="Banner nổi bật">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="relative overflow-hidden rounded-3xl shadow-clay" x-data="gallerySlider" @mouseenter="pause()" @mouseleave="resume()" @focusin="pause()" @focusout="resume()">
+                <div class="flex transition-transform duration-700 ease-out" :style="{ transform: 'translateX(-' + (currentSlide * 100) + '%)' }">
+                    @foreach ($banners as $banner)
+                        <div class="w-full shrink-0">
+                            @if ($banner->image_path)
+                                <a href="{{ $banner->link_url ?? '#' }}" class="block">
+                                    <img src="{{ asset('storage/' . $banner->image_path) }}"
+                                         alt="{{ $banner->title }}"
+                                         class="aspect-[16/9] w-full object-cover"
+                                         loading="{{ $loop->first ? 'eager' : 'lazy' }}"
+                                         onerror="this.style.display='none'">
                                 </a>
+                            @else
+                                <div class="grid aspect-[16/9] w-full place-items-center bg-gradient-to-br from-brand-700 via-brand-600 to-emerald-600 p-8 text-center">
+                                    <p class="max-w-xl font-display text-2xl font-bold text-white sm:text-3xl">{{ $banner->title }}</p>
+                                </div>
                             @endif
                         </div>
                     @endforeach
                 </div>
-            </div>
 
-            {{-- Navigation --}}
-            @if($banners->count() > 1)
-            <div class="absolute inset-0 flex items-center justify-between px-4 pointer-events-none">
-                <button @click="prev()" class="pointer-events-auto p-3 bg-white/20 hover:bg-white/30 rounded-full text-white transition-colors" aria-label="Ảnh trước">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <button @click="next()" class="pointer-events-auto p-3 bg-white/20 hover:bg-white/30 rounded-full text-white transition-colors" aria-label="Ảnh sau">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                </button>
-            </div>
+                @if ($banners->count() > 1)
+                    {{-- Arrows --}}
+                    <div class="pointer-events-none absolute inset-0 flex items-center justify-between px-4">
+                        <button type="button" @click="prev()" class="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-white/20 text-white backdrop-blur transition-colors hover:bg-white/35" aria-label="Ảnh trước">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <button type="button" @click="next()" class="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-white/20 text-white backdrop-blur transition-colors hover:bg-white/35" aria-label="Ảnh sau">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
 
-            {{-- Dots --}}
-            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex space-x-2">
-                @foreach($banners as $index => $banner)
-                    <button @click="currentSlide = {{ $index }}" :class="currentSlide === {{ $index }} ? 'bg-white' : 'bg-white/50'" class="w-2.5 h-2.5 rounded-full transition-all hover:bg-white pointer-events-auto" aria-label="Ảnh {{ $index + 1 }}"></button>
-                @endforeach
+                    {{-- Dots --}}
+                    <div class="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2">
+                        @foreach ($banners as $index => $banner)
+                            <button type="button" @click="goTo({{ $index }})" :class="currentSlide === {{ $index }} ? 'bg-white w-7' : 'bg-white/50 w-2.5'" class="h-2.5 rounded-full transition-all duration-300" aria-label="Ảnh {{ $index + 1 }}"></button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
-            @endif
         </div>
-    </div>
-</section>
+    </section>
 @endif
 
 {{-- Gallery Grid --}}
-<section class="py-12 bg-gray-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        @if($galleryImages->isNotEmpty())
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
-                @foreach($galleryImages as $image)
-                <article class="gallery-item group relative aspect-square overflow-hidden rounded-xl shadow-sm bg-gray-100">
-                    <a href="{{ asset('storage/' . $image->image_path) }}" target="_blank" rel="noopener noreferrer">
-                        <img src="{{ asset('storage/' . $image->image_path) }}" alt="{{ $image->title }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
-                    </a>
-                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-colors flex items-center justify-center p-4">
-                        <p class="text-white text-center font-medium opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0">{{ $image->title }}</p>
-                    </div>
-                </article>
+<section class="bg-brand-50/40 py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        @if ($galleryImages->isNotEmpty())
+            <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                @foreach ($galleryImages as $image)
+                    <article class="group relative aspect-square overflow-hidden rounded-3xl bg-brand-100 shadow-clay-sm">
+                        <a href="{{ asset('storage/' . $image->image_path) }}" target="_blank" rel="noopener noreferrer" class="block h-full w-full">
+                            <img src="{{ asset('storage/' . $image->image_path) }}"
+                                 alt="{{ $image->title }}"
+                                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                 loading="lazy"
+                                 onerror="this.style.display='none'">
+                            <span class="absolute inset-0 flex items-end bg-gradient-to-t from-brand-950/75 via-brand-950/10 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                                <span class="text-sm font-semibold text-white">{{ $image->title }}</span>
+                            </span>
+                        </a>
+                    </article>
                 @endforeach
             </div>
 
-            {{-- Pagination --}}
-            <div class="flex justify-center">
+            <div class="mt-10">
                 {{ $galleryImages->links() }}
             </div>
         @else
-            <div class="text-center py-16">
-                <svg class="h-16 w-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                <p class="text-gray-500 text-lg">Chưa có hình ảnh nào trong thư viện</p>
+            <div class="card-clay mx-auto max-w-xl p-10 text-center">
+                <span class="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-brand-100 text-brand-600">
+                    <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </span>
+                <h2 class="mt-5 text-xl font-bold text-slate-900">Thư viện đang được cập nhật</h2>
+                <p class="mt-2 text-slate-500">Hình ảnh phòng khám sẽ sớm được chia sẻ tại đây.</p>
             </div>
         @endif
     </div>
 </section>
 
 {{-- CTA --}}
-<section class="py-16 bg-purple-600 text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 class="text-3xl sm:text-4xl font-bold mb-4">Muốn đến trực tiếp xem phòng khám?</h2>
-        <p class="text-purple-100 text-lg mb-8 max-w-2xl mx-auto">Đặt lịch khám để được tham quan cơ sở vật chất và gặp gỡ đội ngũ bác sĩ</p>
-        <a href="{{ route('booking.create') }}" class="inline-flex items-center px-8 py-3 bg-white text-purple-600 font-semibold rounded-lg hover:bg-purple-50 transition-colors text-lg">
+<section class="relative isolate overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-emerald-600 py-16 text-white">
+    <div class="pointer-events-none absolute inset-0 bg-dot-grid bg-[size:28px_28px] opacity-30" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+        <h2 class="text-3xl font-bold text-white sm:text-4xl">Muốn đến trực tiếp xem phòng khám?</h2>
+        <p class="mx-auto mt-4 max-w-2xl text-lg text-brand-50/90">Đặt lịch khám để được tham quan cơ sở vật chất và gặp gỡ đội ngũ bác sĩ.</p>
+        <a href="{{ route('booking.create') }}" class="btn-accent mt-8 px-8 py-3.5 text-base">
             Đặt lịch tham quan
-            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </a>
     </div>
 </section>
+@endsection
 
 @push('scripts')
     <script>
         document.addEventListener('alpine:init', () => {
             Alpine.data('gallerySlider', () => ({
                 currentSlide: 0,
-                totalSlides: {{ $banners->count() }},
+                totalSlides: {{ max($banners->count(), 1) }},
                 interval: null,
+                paused: false,
                 init() {
+                    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        this.paused = true;
+                        return;
+                    }
+                    this.start();
+                },
+                start() {
+                    this.stop();
+                    if (this.totalSlides < 2) {
+                        return;
+                    }
                     this.interval = setInterval(() => this.next(), 5000);
+                },
+                stop() {
+                    if (this.interval) {
+                        clearInterval(this.interval);
+                        this.interval = null;
+                    }
                 },
                 next() {
                     this.currentSlide = (this.currentSlide + 1) % this.totalSlides;
@@ -114,8 +146,19 @@
                 prev() {
                     this.currentSlide = (this.currentSlide - 1 + this.totalSlides) % this.totalSlides;
                 },
+                goTo(index) {
+                    this.currentSlide = index;
+                },
+                pause() {
+                    this.stop();
+                },
+                resume() {
+                    if (!this.paused) {
+                        this.start();
+                    }
+                },
                 destroy() {
-                    clearInterval(this.interval);
+                    this.stop();
                 }
             }));
         });

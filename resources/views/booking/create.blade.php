@@ -1,216 +1,236 @@
 @extends('layouts.master')
 
 @section('title', 'Đặt lịch khám - ' . config('app.name'))
+@section('meta_description', 'Đặt lịch khám thú cưng trực tuyến nhanh chóng: chọn thú cưng, dịch vụ, bác sĩ và khung giờ phù hợp.')
 
 @push('head')
     <style>
         .step-indicator { transition: all 0.3s ease; }
-        .step-indicator.active { background-color: #059669; color: white; }
-        .step-indicator.completed { background-color: #059669; color: white; }
+        .step-indicator.active { background-color: #0d9488; color: white; border-color: #0d9488; }
+        .step-indicator.completed { background-color: #0d9488; color: white; border-color: #0d9488; }
         .time-slot-btn { transition: all 0.2s ease; }
-        .time-slot-btn:not(.booked):hover { background-color: #d1fae5; border-color: #059669; color: #065f46; }
-        .time-slot-btn.selected { background-color: #059669; border-color: #059669; color: white; }
-        .time-slot-btn.booked { background-color: #f3f4f6; border-color: #d1d5db; color: #9ca3af; cursor: not-allowed; }
-        .step-content { display: none; }
-        .step-content.active { display: block; animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .time-slot-btn:not(.booked):hover { background-color: #f0fdfa; border-color: #14b8a6; color: #0f766e; }
+        .time-slot-btn.selected { background-color: #0d9488; border-color: #0d9488; color: white; }
+        .time-slot-btn.booked { background-color: #f8fafc; border-color: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+        .check-indicator { border-color: #cbd5e1; color: transparent; }
+        .peer:checked + div .check-indicator { background-color: #0d9488; border-color: #0d9488; color: #fff; }
     </style>
 @endpush
 
 @section('content')
-<div class="min-h-screen bg-gray-50 py-12">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+{{-- Page Header --}}
+@include('partials.page-hero', [
+    'eyebrow' => 'Đặt lịch trực tuyến',
+    'title' => 'Đặt lịch khám',
+    'subtitle' => 'Chỉ vài bước đơn giản để "bạn nhỏ" có lịch hẹn với bác sĩ phù hợp.',
+])
+
+<section class="bg-brand-50/40 py-12 sm:py-16" x-data="bookingForm">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         {{-- Progress Steps --}}
-        <div class="mb-8">
-            <div class="flex items-center justify-between relative">
-                <div class="absolute top-1/2 left-0 right-0 h-1 bg-gray-200 -translate-y-1/2 z-0"></div>
-                <div x-data="{ currentStep: 1 }" class="flex items-center justify-between relative z-10">
-                    <div class="flex items-center">
-                        <div :class="['step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium', currentStep >= 1 ? 'active' : '', currentStep > 1 ? 'completed' : '']" 
-                             @click="currentStep = 1"
-                             :class="{ 'cursor-pointer': currentStep > 1 }">
-                            <span x-show="currentStep < 2 || currentStep === 1">1</span>
-                            <svg x-show="currentStep > 1" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        </div>
-                        <span class="ml-2 hidden sm:block text-sm font-medium text-gray-900">Chọn thú cưng</span>
-                    </div>
-                    <div class="flex items-center">
-                        <div :class="['step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium', currentStep >= 2 ? 'active' : '', currentStep > 2 ? 'completed' : '']" 
-                             @click="currentStep = 2"
-                             :class="{ 'cursor-pointer': currentStep > 2 }">
-                            <span x-show="currentStep < 3 || currentStep === 2">2</span>
-                            <svg x-show="currentStep > 2" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        </div>
-                        <span class="ml-2 hidden sm:block text-sm font-medium text-gray-900">Dịch vụ & Bác sĩ</span>
-                    </div>
-                    <div class="flex items-center">
-                        <div :class="['step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium', currentStep >= 3 ? 'active' : '', currentStep > 3 ? 'completed' : '']" 
-                             @click="currentStep = 3"
-                             :class="{ 'cursor-pointer': currentStep > 3 }">
-                            <span x-show="currentStep < 4 || currentStep === 3">3</span>
-                            <svg x-show="currentStep > 3" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        </div>
-                        <span class="ml-2 hidden sm:block text-sm font-medium text-gray-900">Ngày & Giờ</span>
-                    </div>
-                    <div class="flex items-center">
-                        <div :class="['step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium', currentStep >= 4 ? 'active' : '']">
-                            <span>4</span>
-                        </div>
-                        <span class="ml-2 hidden sm:block text-sm font-medium text-gray-900">Xác nhận</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <ol class="mb-8 flex items-center justify-between gap-2" aria-label="Các bước đặt lịch">
+            @php
+                $steps = [
+                    1 => 'Chọn thú cưng',
+                    2 => 'Dịch vụ & Bác sĩ',
+                    3 => 'Ngày & Giờ',
+                    4 => 'Xác nhận',
+                ];
+            @endphp
+            @foreach ($steps as $index => $label)
+                <li class="flex flex-1 flex-col items-center gap-2 text-center">
+                    <button type="button"
+                            @click="currentStep > {{ $index }} && (currentStep = {{ $index }})"
+                            :class="['step-indicator grid h-10 w-10 place-items-center rounded-full border-2 border-slate-200 bg-white text-sm font-bold text-slate-500', currentStep >= {{ $index }} ? 'active' : '', currentStep > {{ $index }} ? 'completed' : '', currentStep > {{ $index }} ? 'cursor-pointer' : 'cursor-default']"
+                            :aria-label="'Bước {{ $index }}: {{ $label }}'"
+                            :aria-current="currentStep === {{ $index }} ? 'step' : false">
+                        <span x-show="currentStep < {{ $index + 1 }}">{{ $index }}</span>
+                        <svg x-show="currentStep > {{ $index }}" x-cloak class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                    </button>
+                    <span class="hidden text-sm font-medium text-slate-700 sm:block" :class="currentStep === {{ $index }} ? 'text-brand-700 font-semibold' : ''">{{ $label }}</span>
+                </li>
+            @endforeach
+        </ol>
 
         {{-- Booking Form --}}
-        <form method="POST" action="{{ route('booking.store') }}" id="booking-form" class="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
+        <form method="POST" action="{{ route('booking.store') }}" id="booking-form" class="card-clay p-6 sm:p-8">
             @csrf
 
             {{-- Step 1: Select Pet --}}
-            <div class="step-content active" id="step-1" x-show="currentStep === 1" x-transition>
-                <h2 class="text-2xl font-bold text-gray-900 mb-6">Chọn thú cưng</h2>
-                @if($pets->isEmpty())
-                    <div class="text-center py-12">
-                        <svg class="h-16 w-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
-                        <p class="text-gray-500 mb-4">Bạn chưa có thú cưng nào</p>
-                        <a href="{{ route('customer.pets.create') }}" class="px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium transition-colors">
-                            Thêm thú cưng ngay
-                        </a>
-                    </div>
-                @else
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        @foreach($pets as $pet)
+            <div id="step-1" x-show="currentStep === 1" x-transition.opacity.duration.200ms>
+                <h2 class="text-2xl font-bold text-slate-900">Chọn thú cưng</h2>
+                <p class="mt-1 text-sm text-slate-500">Chọn hồ sơ thú cưng bạn muốn đặt lịch khám.</p>
+
+                <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    @foreach ($pets as $pet)
                         <label class="relative cursor-pointer">
                             <input type="radio" name="pet_id" value="{{ $pet->id }}" {{ $preselected['pet_id'] == $pet->id ? 'checked' : '' }} required
-                                   class="sr-only peer" x-model="formData.pet_id">
-                            <div class="border-2 border-gray-200 rounded-xl p-4 hover:border-emerald-300 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition-all">
-                                <div class="flex items-center space-x-4">
-                                    @if($pet->image)
-                                        <img src="{{ asset('storage/' . $pet->image) }}" alt="{{ $pet->name }}" class="w-16 h-16 rounded-lg object-cover">
-                                    @else
-                                        <div class="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
-                                            <svg class="h-8 w-8 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                                        </div>
-                                    @endif
-                                    <div>
-                                        <h4 class="font-semibold text-gray-900">{{ $pet->name }}</h4>
-                                        <p class="text-sm text-gray-500">{{ $pet->species }} - {{ $pet->breed }}</p>
-                                        <p class="text-xs text-gray-400">{{ $pet->age }} - {{ $pet->weight }} kg - {{ $pet->gender === 'male' ? 'Đực' : 'Cái' }}</p>
+                                   class="peer sr-only" x-model="formData.pet_id">
+                            <div class="flex items-center gap-4 rounded-2xl border-2 border-slate-200 bg-white p-4 transition-all peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-300">
+                                @if ($pet->image)
+                                    <img src="{{ asset('storage/' . $pet->image) }}" alt="{{ $pet->name }}" class="h-16 w-16 rounded-xl object-cover">
+                                @else
+                                    <div class="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-600">
+                                        <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
                                     </div>
+                                @endif
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-slate-900">{{ $pet->name }}</h3>
+                                    <p class="text-sm text-slate-500">{{ $pet->species }}@if($pet->breed) – {{ $pet->breed }}@endif</p>
+                                    <p class="mt-0.5 text-xs text-slate-400">{{ $pet->age }} · {{ $pet->weight }} kg · {{ $pet->gender === 'male' ? 'Đực' : 'Cái' }}</p>
                                 </div>
-                                <div class="absolute inset-0 bg-emerald-600/10 peer-checked:bg-emerald-600/20 hidden peer-checked:block"></div>
+                                <span class="check-indicator ml-auto grid h-6 w-6 shrink-0 place-items-center rounded-full border-2" aria-hidden="true">
+                                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                </span>
                             </div>
                         </label>
-                        @endforeach
-                    </div>
-                @endif
+                    @endforeach
+                </div>
+
+                <p class="mt-4 text-sm text-slate-500">
+                    Chưa thấy thú cưng?
+                    <a href="{{ route('customer.pets.create') }}" class="font-semibold text-brand-700 hover:text-brand-800">Thêm hồ sơ mới</a>
+                </p>
             </div>
 
             {{-- Step 2: Select Service & Doctor --}}
-            <div class="step-content" id="step-2" x-show="currentStep === 2" x-transition>
-                <h2 class="text-2xl font-bold text-gray-900 mb-6">Chọn dịch vụ & Bác sĩ</h2>
-                
-                <div class="grid lg:grid-cols-2 gap-8">
+            <div id="step-2" x-show="currentStep === 2" x-cloak x-transition.opacity.duration.200ms>
+                <h2 class="text-2xl font-bold text-slate-900">Chọn dịch vụ & Bác sĩ</h2>
+                <p class="mt-1 text-sm text-slate-500">Chọn dịch vụ phù hợp và bác sĩ bạn muốn gặp.</p>
+
+                <div class="mt-6 grid gap-8 lg:grid-cols-2">
                     <div>
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Dịch vụ</h3>
-                        @foreach(['exam' => ['label' => 'Khám bệnh', 'icon' => 'stethoscope'], 'vaccine' => ['label' => 'Tiêm phòng', 'icon' => 'syringe'], 'spa' => ['label' => 'Spa & Chăm sóc', 'icon' => 'sparkles']] as $key => $cat)
-                            @if(isset($services[$key]))
-                            <div class="mb-6">
-                                <h4 class="font-medium text-gray-900 mb-3 flex items-center">
-                                    <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center mr-2">
-                                        @if($cat['icon'] === 'stethoscope')
-                                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                                        @elseif($cat['icon'] === 'syringe')
-                                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010.986 9H7a2 2 0 00-2 2v4a2 2 0 002 2h4a2 2 0 002-2v-.5a1 1 0 011-1h.5a1 1 0 011 1v.5a2 2 0 002 2h4a2 2 0 002-2v-4a2 2 0 00-2-2h-3.5a1 1 0 01-.862-1.5l3.197-2.132a1 1 0 00-.338-1.342 1 1 0 00-1.342.338z"/></svg>
+                        <h3 class="text-lg font-bold text-slate-900">Dịch vụ</h3>
+
+                        @php
+                            $categoryMeta = [
+                                'exam' => ['label' => 'Khám bệnh', 'icon' => 'stethoscope'],
+                                'vaccine' => ['label' => 'Tiêm phòng', 'icon' => 'syringe'],
+                                'spa' => ['label' => 'Spa & Chăm sóc', 'icon' => 'sparkles'],
+                                'specialist' => ['label' => 'Chuyên khoa', 'icon' => 'shield'],
+                                'dental' => ['label' => 'Nha khoa', 'icon' => 'tooth'],
+                            ];
+                        @endphp
+
+                        @forelse ($services as $key => $items)
+                            @php $cat = $categoryMeta[$key] ?? ['label' => ucfirst($key), 'icon' => 'sparkles']; @endphp
+                            <div class="mt-5">
+                                <h4 class="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-600">
+                                    <span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-100 text-brand-700">
+                                        @if ($cat['icon'] === 'stethoscope')
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                        @elseif ($cat['icon'] === 'syringe')
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
                                         @else
-                                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.52 0-1.029.212-1.39.563a6.195 6.195 0 00-.29 2.866L5 14.5M9.75 3.104c.52 0 1.029.212 1.39.563a6.195 6.195 0 01.29 2.866l-2.81 8.436M15 15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12.75V6.563c0-1.027.54-1.955 1.357-2.431a25.054 25.054 0 014.478 0A2.237 2.237 0 0110.5 4.5h.113M15 15l3-3m0 0l-3-3m3 3H9"/></svg>
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
                                         @endif
                                     </span>
                                     {{ $cat['label'] }}
                                 </h4>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    @foreach($services[$key] as $service)
-                                    <label class="relative cursor-pointer">
-                                        <input type="radio" name="service_id" value="{{ $service->id }}" {{ $preselected['service_id'] == $service->id ? 'checked' : '' }} required
-                                               class="sr-only peer" x-model="formData.service_id" @change="loadDoctors()">
-                                        <div class="border-2 border-gray-200 rounded-lg p-4 hover:border-emerald-300 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition-all">
-                                            <h5 class="font-medium text-gray-900">{{ $service->name }}</h5>
-                                            <p class="text-sm text-gray-500 mt-1">{{ number_format($service->price) }}đ - {{ $service->duration_minutes }} phút</p>
-                                        </div>
-                                    </label>
+
+                                <div class="mt-3 space-y-2">
+                                    @foreach ($items as $service)
+                                        <label class="relative block cursor-pointer">
+                                            <input type="radio" name="service_id" value="{{ $service->id }}" {{ $preselected['service_id'] == $service->id ? 'checked' : '' }} required
+                                                   class="peer sr-only" x-model="formData.service_id">
+                                            <div class="flex items-center justify-between gap-3 rounded-xl border-2 border-slate-200 bg-white p-4 transition-all peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-300">
+                                                <div>
+                                                    <p class="font-semibold text-slate-900">{{ $service->name }}</p>
+                                                    <p class="mt-0.5 text-sm text-slate-500">{{ number_format($service->price) }}đ · {{ $service->duration_minutes }} phút</p>
+                                                </div>
+                                                <span class="check-indicator grid h-6 w-6 shrink-0 place-items-center rounded-full border-2" aria-hidden="true">
+                                                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                                </span>
+                                            </div>
+                                        </label>
                                     @endforeach
                                 </div>
                             </div>
-                            @endif
-                        @endforeach
+                        @empty
+                            <div class="mt-6 rounded-2xl border border-brand-100 bg-brand-50 p-6 text-sm text-slate-600">
+                                Dịch vụ đang được cập nhật. Vui lòng liên hệ hotline để được tư vấn.
+                            </div>
+                        @endforelse
                     </div>
 
                     <div>
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Bác sĩ</h3>
-                        <div x-data="{ doctors: @json($doctors), filteredDoctors: [], selectedServiceCategory: '' }" x-init="filteredDoctors = doctors">
-                            <div id="doctors-list" class="grid grid-cols-1 gap-3">
-                                <template x-for="doctor in filteredDoctors" :key="doctor.id">
-                                    <label class="relative cursor-pointer">
-                                        <input type="radio" name="doctor_id" :value="doctor.id" {{ $preselected['doctor_id'] ? 'checked' : '' }} required
-                                               class="sr-only peer" x-model="formData.doctor_id">
-                                        <div class="border-2 border-gray-200 rounded-lg p-4 hover:border-blue-300 peer-checked:border-blue-600 peer-checked:bg-blue-50 transition-all flex items-center space-x-4">
-                                            @if($doctor->avatar)
-                                                <img :src="'/storage/' + doctor.avatar" :alt="doctor.name" class="w-14 h-14 rounded-full object-cover">
-                                            @else
-                                                <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center">
-                                                    <svg class="h-7 w-7 text-blue-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                                                </div>
-                                            @endif
-                                            <div class="flex-1">
-                                                <h5 class="font-semibold text-gray-900" x-text="doctor.name"></h5>
-                                                <p class="text-sm text-blue-600" x-text="doctor.specialty"></p>
-                                                <p class="text-xs text-gray-500" x-text="doctor.bio"></p>
+                        <h3 class="text-lg font-bold text-slate-900">Bác sĩ</h3>
+
+                        <div class="mt-5 space-y-2">
+                            @forelse ($doctors as $doctor)
+                                <label class="relative block cursor-pointer">
+                                    <input type="radio" name="doctor_id" value="{{ $doctor->id }}" {{ $preselected['doctor_id'] == $doctor->id ? 'checked' : '' }} required
+                                           class="peer sr-only" x-model="formData.doctor_id">
+                                    <div class="flex items-center gap-4 rounded-xl border-2 border-slate-200 bg-white p-4 transition-all peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-300">
+                                        @if ($doctor->avatar)
+                                            <img src="{{ asset('storage/' . $doctor->avatar) }}" alt="{{ $doctor->name }}" class="h-14 w-14 rounded-full object-cover">
+                                        @else
+                                            <div class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-600">
+                                                <svg class="h-7 w-7" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
                                             </div>
+                                        @endif
+                                        <div class="min-w-0 flex-1">
+                                            <p class="font-bold text-slate-900">{{ $doctor->name }}</p>
+                                            @if ($doctor->specialty)
+                                                <p class="text-sm font-semibold text-brand-600">{{ $doctor->specialty }}</p>
+                                            @endif
+                                            @if ($doctor->bio)
+                                                <p class="mt-0.5 line-clamp-2 text-xs text-slate-500">{{ $doctor->bio }}</p>
+                                            @endif
                                         </div>
-                                    </label>
-                                </template>
-                            </div>
+                                        <span class="check-indicator grid h-6 w-6 shrink-0 place-items-center rounded-full border-2" aria-hidden="true">
+                                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                                        </span>
+                                    </div>
+                                </label>
+                            @empty
+                                <div class="rounded-2xl border border-brand-100 bg-brand-50 p-6 text-sm text-slate-600">
+                                    Đội ngũ bác sĩ đang được cập nhật. Vui lòng liên hệ hotline để được hỗ trợ.
+                                </div>
+                            @endforelse
                         </div>
                     </div>
                 </div>
             </div>
 
             {{-- Step 3: Select Date & Time --}}
-            <div class="step-content" id="step-3" x-show="currentStep === 3" x-transition>
-                <h2 class="text-2xl font-bold text-gray-900 mb-6">Chọn ngày & Khung giờ</h2>
-                
-                <div class="grid lg:grid-cols-2 gap-8">
+            <div id="step-3" x-show="currentStep === 3" x-cloak x-transition.opacity.duration.200ms>
+                <h2 class="text-2xl font-bold text-slate-900">Chọn ngày & Khung giờ</h2>
+                <p class="mt-1 text-sm text-slate-500">Chọn ngày khám và khung giờ còn trống.</p>
+
+                <div class="mt-6 grid gap-8 lg:grid-cols-2">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Ngày khám <span class="text-red-500">*</span></label>
+                        <label for="appointment_date" class="block text-sm font-semibold text-slate-700">Ngày khám <span class="text-red-500">*</span></label>
                         <input type="date" name="appointment_date" id="appointment_date" required
                                :min="today"
-                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                               class="mt-1.5 w-full rounded-xl border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
                                x-model="formData.appointment_date"
                                @change="loadTimeSlots()">
                         @error('appointment_date')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror
+                        <p class="mt-2 text-xs text-slate-400">Giờ làm việc: Thứ 2 – Thứ 7 (08:00 – 17:00), Chủ nhật (08:00 – 12:00).</p>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Khung giờ <span class="text-red-500">*</span></label>
-                        <div id="time-slots" class="grid grid-cols-2 sm:grid-cols-3 gap-2" x-data="{ slots: [], loading: false }">
+                        <span class="block text-sm font-semibold text-slate-700">Khung giờ <span class="text-red-500">*</span></span>
+                        <div id="time-slots" class="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
                             <template x-if="loading">
-                                <div class="col-span-full text-center py-8">
-                                    <svg class="animate-spin h-8 w-8 text-emerald-600 mx-auto mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                                    <p class="text-gray-500">Đang tải khung giờ...</p>
+                                <div class="col-span-full py-8 text-center">
+                                    <svg class="mx-auto mb-2 h-8 w-8 animate-spin text-brand-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                    <p class="text-sm text-slate-500">Đang tải khung giờ...</p>
                                 </div>
                             </template>
                             <template x-if="!loading && slots.length === 0">
-                                <div class="col-span-full text-center py-8 text-gray-500">
-                                    <p>Không có khung giờ trống cho ngày này</p>
-                                    <p class="text-sm">Vui lòng chọn ngày khác</p>
+                                <div class="col-span-full rounded-2xl border border-slate-200 bg-slate-50 py-8 text-center text-sm text-slate-500">
+                                    <p>Không có khung giờ trống cho ngày này.</p>
+                                    <p class="mt-1 text-xs">Vui lòng chọn ngày khác.</p>
                                 </div>
                             </template>
                             <template x-for="slot in slots" :key="slot.time">
-                                <button type="button" 
-                                        :class="['time-slot-btn px-4 py-3 rounded-lg border-2 text-center text-sm font-medium transition-all', 
-                                                 slot.available ? '' : 'booked', 
+                                <button type="button"
+                                        :class="['time-slot-btn rounded-xl border-2 border-slate-200 bg-white px-3 py-3 text-center text-sm font-semibold text-slate-700',
+                                                 slot.available ? '' : 'booked',
                                                  formData.time_slot === slot.time ? 'selected' : '']"
                                         :disabled="!slot.available"
                                         @click="slot.available && (formData.time_slot = slot.time)"
@@ -226,68 +246,107 @@
             </div>
 
             {{-- Step 4: Confirm --}}
-            <div class="step-content" id="step-4" x-show="currentStep === 4" x-transition>
-                <h2 class="text-2xl font-bold text-gray-900 mb-6">Xác nhận đặt lịch</h2>
-                
-                <div class="bg-gray-50 rounded-xl p-6 space-y-4">
-                    <div class="flex items-center space-x-4">
-                        @if(formData.pet_id)
-                            <div class="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                                <img :src="getPetImage(formData.pet_id)" :alt="getPetName(formData.pet_id)" class="w-full h-full object-cover">
+            <div id="step-4" x-show="currentStep === 4" x-cloak x-transition.opacity.duration.200ms>
+                <h2 class="text-2xl font-bold text-slate-900">Xác nhận đặt lịch</h2>
+                <p class="mt-1 text-sm text-slate-500">Kiểm tra lại thông tin trước khi hoàn tất.</p>
+
+                <div class="mt-6 space-y-4 rounded-2xl border border-brand-100 bg-brand-50/60 p-6">
+                    <template x-if="formData.pet_id">
+                        <div class="flex items-center gap-4">
+                            <div class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-white text-brand-600 shadow-clay-sm">
+                                <template x-if="getPetImage(formData.pet_id)">
+                                    <img :src="getPetImage(formData.pet_id)" :alt="getPetName(formData.pet_id)" class="h-full w-full object-cover">
+                                </template>
+                                <template x-if="!getPetImage(formData.pet_id)">
+                                    <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                                </template>
                             </div>
                             <div>
-                                <h4 class="font-semibold text-gray-900" x-text="getPetName(formData.pet_id)"></h4>
-                                <p class="text-sm text-gray-500" x-text="getPetInfo(formData.pet_id)"></p>
+                                <h3 class="font-bold text-slate-900" x-text="getPetName(formData.pet_id)"></h3>
+                                <p class="text-sm text-slate-500" x-text="getPetInfo(formData.pet_id)"></p>
                             </div>
-                        @endif
+                        </div>
+                    </template>
+
+                    <dl class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <dt class="text-slate-500">Dịch vụ</dt>
+                            <dd class="mt-0.5 font-semibold text-slate-900" x-text="getServiceName(formData.service_id)"></dd>
+                        </div>
+                        <div>
+                            <dt class="text-slate-500">Bác sĩ</dt>
+                            <dd class="mt-0.5 font-semibold text-slate-900" x-text="getDoctorName(formData.doctor_id)"></dd>
+                        </div>
+                        <div>
+                            <dt class="text-slate-500">Ngày khám</dt>
+                            <dd class="mt-0.5 font-semibold text-slate-900" x-text="formattedDate"></dd>
+                        </div>
+                        <div>
+                            <dt class="text-slate-500">Khung giờ</dt>
+                            <dd class="mt-0.5 font-semibold text-slate-900" x-text="formData.time_slot || '—'"></dd>
+                        </div>
+                    </dl>
+
+                    <div class="flex items-center justify-between border-t border-brand-200/60 pt-4">
+                        <span class="text-lg font-bold text-slate-900">Tổng tiền:</span>
+                        <span class="font-display text-2xl font-bold text-accent-600" x-text="formattedPrice"></span>
                     </div>
-                    
-                    <div class="grid grid-cols-2 gap-4 text-sm">
-                        <div>
-                            <p class="text-gray-500">Dịch vụ</p>
-                            <p class="font-medium" x-text="getServiceName(formData.service_id)"></p>
-                        </div>
-                        <div>
-                            <p class="text-gray-500">Bác sĩ</p>
-                            <p class="font-medium" x-text="getDoctorName(formData.doctor_id)"></p>
-                        </div>
-                        <div>
-                            <p class="text-gray-500">Ngày khám</p>
-                            <p class="font-medium" x-text="formattedDate"></p>
-                        </div>
-                        <div>
-                            <p class="text-gray-500">Khung giờ</p>
-                            <p class="font-medium" x-text="formData.time_slot"></p>
-                        </div>
-                    </div>
-                    
-                    <div class="pt-4 border-t border-gray-200 flex justify-between">
-                        <span class="text-lg font-semibold">Tổng tiền:</span>
-                        <span class="text-2xl font-bold text-emerald-600" x-text="formattedPrice"></span>
-                    </div>
+                </div>
+
+                <div class="mt-4 flex items-start gap-3 rounded-2xl bg-white p-4 text-sm text-slate-600 shadow-clay-sm">
+                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <p>Thông tin của bạn được bảo mật. Phòng khám sẽ liên hệ xác nhận lịch hẹn trong thời gian sớm nhất.</p>
                 </div>
             </div>
 
             {{-- Navigation Buttons --}}
-            <div class="mt-8 flex items-center justify-between pt-6 border-t border-gray-100">
-                <button type="button" @click="prevStep()" x-show="currentStep > 1" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors">
+            <div class="mt-8 flex items-center justify-between border-t border-slate-100 pt-6">
+                <button type="button" @click="prevStep()" x-show="currentStep > 1" x-cloak class="btn-outline px-6 py-2.5">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                     Quay lại
                 </button>
-                <div class="flex space-x-4">
-                    <button type="button" @click="nextStep()" x-show="currentStep < 4" class="px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium transition-colors">
+                <span x-show="currentStep === 1" class="text-sm text-slate-400">Bước 1 / 4</span>
+
+                <div class="ml-auto flex gap-3">
+                    <button type="button" @click="nextStep()" x-show="currentStep < 4" class="btn-primary px-6 py-2.5">
                         Tiếp theo
-                        <svg class="w-5 h-5 inline ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </button>
-                    <button type="submit" x-show="currentStep === 4" class="px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium transition-colors">
-                        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    <button type="submit" x-show="currentStep === 4" x-cloak class="btn-accent px-6 py-2.5">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                         Xác nhận đặt lịch
                     </button>
                 </div>
             </div>
         </form>
     </div>
-</div>
+</section>
 @endsection
+
+@php
+    $petsJson = $pets->keyBy('id')->map(fn ($p) => [
+        'name' => $p->name,
+        'species' => $p->species,
+        'breed' => $p->breed,
+        'age' => $p->age,
+        'weight' => $p->weight,
+        'gender' => $p->gender,
+        'image' => $p->image,
+    ])->all();
+
+    $servicesJson = $services->flatten()->keyBy('id')->map(fn ($s) => [
+        'name' => $s->name,
+        'price' => $s->price,
+        'duration_minutes' => $s->duration_minutes,
+    ])->all();
+
+    $doctorsJson = $doctors->keyBy('id')->map(fn ($d) => [
+        'name' => $d->name,
+        'specialty' => $d->specialty,
+        'bio' => $d->bio,
+        'avatar' => $d->avatar,
+    ])->all();
+@endphp
 
 @push('scripts')
     <script>
@@ -303,19 +362,19 @@
                 },
                 slots: [],
                 loading: false,
-                pets: @json($pets->keyBy('id')->map(fn($p) => ['name' => $p->name, 'species' => $p->species, 'breed' => $p->breed, 'age' => $p->age, 'weight' => $p->weight, 'gender' => $p->gender, 'image' => $p->image])),
-                services: @json($services->flatten()->keyBy('id')->map(fn($s) => ['name' => $s->name, 'price' => $s->price, 'duration_minutes' => $s->duration_minutes])),
-                doctors: @json($doctors->keyBy('id')->map(fn($d) => ['name' => $d->name, 'specialty' => $d->specialty, 'bio' => $d->bio, 'avatar' => $d->avatar])),
+                today: '',
+                pets: {{ Illuminate\Support\Js::from($petsJson) }},
+                services: {{ Illuminate\Support\Js::from($servicesJson) }},
+                doctors: {{ Illuminate\Support\Js::from($doctorsJson) }},
 
                 init() {
                     this.today = new Date().toISOString().split('T')[0];
-                    document.getElementById('appointment_date').min = this.today;
-                    
-                    // Watch for step changes to load data
+                    const dateInput = document.getElementById('appointment_date');
+                    if (dateInput) {
+                        dateInput.min = this.today;
+                    }
+
                     this.$watch('currentStep', (step) => {
-                        if (step === 2 && this.formData.service_id) {
-                            this.loadDoctors();
-                        }
                         if (step === 3) {
                             this.loadTimeSlots();
                         }
@@ -330,12 +389,12 @@
                 },
 
                 prevStep() {
-                    this.currentStep--;
+                    this.currentStep = Math.max(1, this.currentStep - 1);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 },
 
                 validateStep(step) {
-                    switch(step) {
+                    switch (step) {
                         case 1:
                             if (!this.formData.pet_id) {
                                 alert('Vui lòng chọn thú cưng');
@@ -394,10 +453,6 @@
                     } finally {
                         this.loading = false;
                     }
-                },
-
-                loadDoctors() {
-                    // Doctors are already loaded, just need to ensure they're available
                 },
 
                 getPetName(id) {
