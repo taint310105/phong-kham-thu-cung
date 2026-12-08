@@ -267,7 +267,7 @@
 
         function initializeRealtimeUpdates() {
             if (!window.Echo) {
-                console.warn('Echo not available, realtime updates disabled');
+                console.log('Echo not available, realtime updates disabled');
                 return;
             }
 
