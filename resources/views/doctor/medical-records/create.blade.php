@@ -84,7 +84,7 @@
                 </div>
 
                 {{-- Prescriptions Section --}}
-                <div>
+                <div x-data="medicalRecordForm">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-lg font-semibold text-gray-900">Đơn thuốc</h3>
                         <button type="button" @click="addPrescription()" class="px-3 py-1 text-sm bg-brand-100 text-brand-700 rounded-lg hover:bg-brand-200 font-medium transition-colors flex items-center">
@@ -93,7 +93,7 @@
                         </button>
                     </div>
 
-                    <div id="prescriptions-container" class="space-y-4" x-data="{ prescriptions: [] }" x-init="addPrescription()">
+                    <div id="prescriptions-container" class="space-y-4">
                         <template x-for="(prescription, index) in prescriptions" :key="index">
                             <div class="prescription-row bg-gray-50 rounded-lg p-4 border border-gray-200" x-transition>
                                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 mb-3">
