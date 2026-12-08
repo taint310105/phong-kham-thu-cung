@@ -9,64 +9,60 @@ class GallerySeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     *
+     * These records mirror the live production data (2 banners + 4 gallery
+     * images already stored in storage/app/public) so that running
+     * `php artisan migrate:fresh --seed` never wipes the clinic's media.
      */
     public function run(): void
     {
         $galleries = [
-            // Banners (type: banner)
+            // Banners (type: banner) - kept in sync with production
             [
-                'title' => 'Phòng khám Thú cưng - Chăm sóc tốt nhất cho bạn nhỏ',
-                'image_path' => 'galleries/banner-1.jpg',
+                'title' => 'Chăm sóc tận tâm cho người bạn bốn chân của bạn',
+                'image_path' => 'banners/hero-clinic-dog.jpg',
                 'type' => 'banner',
-                'link_url' => '/dat-lich',
+                'link_url' => null,
                 'sort_order' => 1,
                 'is_active' => true,
             ],
             [
-                'title' => 'Đội ngũ bác sĩ giàu kinh nghiệm - Tận tâm chữa bệnh',
-                'image_path' => 'galleries/banner-2.jpg',
+                'title' => 'Đồng hành cùng sức khỏe thú cưng mỗi ngày',
+                'image_path' => 'banners/hero-clinic-cat.jpg',
                 'type' => 'banner',
-                'link_url' => '/doi-ngu-bac-si',
+                'link_url' => null,
                 'sort_order' => 2,
-                'is_active' => true,
-            ],
-            [
-                'title' => 'Dịch vụ Spa & Chăm sóc lông chuyên nghiệp',
-                'image_path' => 'galleries/banner-3.jpg',
-                'type' => 'banner',
-                'link_url' => '/dich-vu/spa-cham-soc-long',
-                'sort_order' => 3,
                 'is_active' => true,
             ],
 
-            // Gallery images (type: gallery)
+            // Gallery images (type: gallery) - kept in sync with production
             [
-                'title' => 'Phòng khám hiện đại, thiết bị y tế tiên tiến',
-                'image_path' => 'galleries/gallery-1.jpg',
+                'title' => 'Khu vực tiếp đón',
+                'image_path' => 'gallery/reception.jpg',
                 'type' => 'gallery',
                 'link_url' => null,
                 'sort_order' => 1,
                 'is_active' => true,
             ],
             [
-                'title' => 'Phòng khám bệnh sạch đẹp, thoáng mát',
-                'image_path' => 'galleries/gallery-2.jpg',
+                'title' => 'Phòng khám bệnh',
+                'image_path' => 'gallery/exam-room.jpg',
                 'type' => 'gallery',
                 'link_url' => null,
                 'sort_order' => 2,
                 'is_active' => true,
             ],
             [
-                'title' => 'Phòng phẫu thuật vô trùng chuẩn y tế',
-                'image_path' => 'galleries/gallery-3.jpg',
+                'title' => 'Spa & chăm sóc lông',
+                'image_path' => 'gallery/grooming.jpg',
                 'type' => 'gallery',
                 'link_url' => null,
                 'sort_order' => 3,
                 'is_active' => true,
             ],
             [
-                'title' => 'Khu vực chờ thân thiện, không gian chơi cho thú cưng',
-                'image_path' => 'galleries/gallery-4.jpg',
+                'title' => 'Phòng phẫu thuật',
+                'image_path' => 'gallery/surgery.jpg',
                 'type' => 'gallery',
                 'link_url' => null,
                 'sort_order' => 4,
@@ -75,7 +71,10 @@ class GallerySeeder extends Seeder
         ];
 
         foreach ($galleries as $gallery) {
-            Gallery::create($gallery);
+            Gallery::updateOrCreate(
+                ['image_path' => $gallery['image_path'], 'type' => $gallery['type']],
+                $gallery
+            );
         }
     }
 }
