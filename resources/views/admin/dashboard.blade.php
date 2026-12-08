@@ -148,7 +148,7 @@
     <script>
         // Revenue Chart
         const revenueCtx = document.getElementById('revenueChart').getContext('2d');
-        new Chart(revenueCtx, {
+        const revenueChart = new Chart(revenueCtx, {
             type: 'line',
             data: {
                 labels: @json($revenueLabels),
@@ -195,7 +195,7 @@
         // Status Chart
         const statusCtx = document.getElementById('statusChart').getContext('2d');
         const statusData = @json($appointmentStatuses);
-        new Chart(statusCtx, {
+        const statusChart = new Chart(statusCtx, {
             type: 'doughnut',
             data: {
                 labels: Object.keys(statusData),
@@ -226,5 +226,104 @@
                 }
             }
         });
+    </script>
+@endpush
+
+@push('scripts')
+    <script>
+        // Initialize Laravel Echo with Pusher/Reverb
+        window.Echo = null;
+        
+        // Wait for Echo to be available (loaded via Vite)
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof Echo !== 'undefined') {
+                window.Echo = Echo;
+                initializeRealtimeUpdates();
+            } else if (typeof Pusher !== 'undefined') {
+                // Fallback to Pusher if Echo not available
+                window.Echo = new Echo({
+                    broadcaster: 'pusher',
+                    key: '{{ env("REVERB_APP_KEY") }}',
+                    wsHost: '{{ env("REVERB_HOST") }}',
+                    wsPort: {{ env("REVERB_PORT", 443) }},
+                    wssPort: {{ env("REVERB_PORT", 443) }},
+                    forceTLS: {{ env("REVERB_SCHEME", "https") === "https" ? "true" : "false" }},
+                    enabledTransports: ['ws', 'wss'],
+                });
+                initializeRealtimeUpdates();
+            }
+        });
+
+        function initializeRealtimeUpdates() {
+            if (!window.Echo) {
+                console.warn('Echo not available, realtime updates disabled');
+                return;
+            }
+
+            // Listen for appointment status changes on admin dashboard
+            window.Echo.private('admin.dashboard')
+                .listen('appointment.status.changed', (e) => {
+                    console.log('Appointment status changed:', e.appointment);
+                    showNotification('Cập nhật lịch hẹn', `Lịch hẹn #${e.appointment.id}: ${e.appointment.old_status} → ${e.appointment.new_status}`);
+                    // Refresh stats after a short delay
+                    setTimeout(() => location.reload(), 2000);
+                })
+                .listen('appointment.created', (e) => {
+                    console.log('New appointment created:', e.appointment);
+                    showNotification('Lịch hẹn mới', `Khách ${e.appointment.customer_name} đặt lịch ${e.appointment.service_name}`);
+                    setTimeout(() => location.reload(), 2000);
+                });
+
+            // Listen for appointment status changes on specific appointment
+            @php
+                $appointmentIds = \App\Models\Appointment::whereIn('status', ['pending', 'confirmed', 'in_progress'])->pluck('id');
+            @endphp
+            @foreach($appointmentIds as $id)
+            window.Echo.private('appointment-status.{{ $id }}')
+                .listen('appointment.status.changed', (e) => {
+                    console.log('Appointment {{ $id }} status changed:', e.appointment);
+                    // Update UI elements for this appointment
+                    updateAppointmentStatusUI(e.appointment);
+                });
+            @endforeach
+
+            function showNotification(title, message) {
+                if (window.toastr) {
+                    toastr.info(message, title);
+                } else if (window.Alpine) {
+                    // Simple Alpine toast
+                    const toast = document.createElement('div');
+                    toast.className = 'fixed bottom-4 right-4 bg-emerald-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-slide-in';
+                    toast.innerHTML = `<strong>${title}</strong><br>${message}`;
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 5000);
+                } else {
+                    alert(`${title}: ${message}`);
+                }
+            }
+
+            function updateAppointmentStatusUI(appointment) {
+                // Update status badge
+                const statusBadge = document.querySelector(`[data-appointment-id="${appointment.id}"] .status-badge`);
+                if (statusBadge) {
+                    const statusColors = {
+                        'pending': 'bg-yellow-100 text-yellow-800',
+                        'confirmed': 'bg-blue-100 text-blue-800',
+                        'in_progress': 'bg-purple-100 text-purple-800',
+                        'completed': 'bg-green-100 text-green-800',
+                        'cancelled': 'bg-red-100 text-red-800',
+                    };
+                    const statusLabels = {
+                        'pending': 'Chờ xác nhận',
+                        'confirmed': 'Đã xác nhận',
+                        'in_progress': 'Đang khám',
+                        'completed': 'Hoàn thành',
+                        'cancelled': 'Đã hủy',
+                    };
+                    statusBadge.className = `status-badge px-2.5 py-0.5 rounded-full ${statusColors[appointment.status] || 'bg-gray-100 text-gray-800'}`;
+                    statusBadge.textContent = statusLabels[appointment.status] || appointment.status;
+                }
+            }
+        }
     </script>
 @endpush

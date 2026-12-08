@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Events\AppointmentStatusChanged;
+use App\Events\NewAppointmentCreated;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\DoctorSchedule;
@@ -200,6 +202,9 @@ class AppointmentController extends Controller
             'payment_status' => 'unpaid',
         ]);
 
+        // Broadcast new appointment event
+        NewAppointmentCreated::dispatch($appointment);
+
         return redirect()->route('customer.appointments.show', $appointment)
             ->with('success', 'Đặt lịch thành công! Vui lòng chờ xác nhận từ phòng khám.');
     }
@@ -294,6 +299,8 @@ class AppointmentController extends Controller
             return back()->withErrors(['time_slot' => 'Khung giờ này đã được đặt hoặc bác sĩ không làm việc vào khung giờ này.'])->withInput();
         }
 
+        $oldStatus = $appointment->status;
+        
         $appointment->update([
             'pet_id' => $validated['pet_id'],
             'service_id' => $validated['service_id'],
@@ -302,6 +309,11 @@ class AppointmentController extends Controller
             'time_slot' => $validated['time_slot'],
             'total_amount' => $service->price,
         ]);
+
+        // Broadcast status change if status changed
+        if ($oldStatus !== $appointment->status) {
+            AppointmentStatusChanged::dispatch($appointment, $oldStatus, $appointment->status, Auth::user());
+        }
 
         return redirect()->route('customer.appointments.show', $appointment)
             ->with('success', 'Cập nhật lịch hẹn thành công!');
@@ -326,7 +338,12 @@ class AppointmentController extends Controller
             return back()->with('error', 'Không thể hủy lịch hẹn ở trạng thái này.');
         }
 
+        $oldStatus = $appointment->status;
+        
         $appointment->update(['status' => 'cancelled']);
+
+        // Broadcast status change
+        AppointmentStatusChanged::dispatch($appointment, $oldStatus, 'cancelled', Auth::user());
 
         return redirect()->route('customer.appointments.index')
             ->with('success', 'Đã hủy lịch hẹn thành công!');

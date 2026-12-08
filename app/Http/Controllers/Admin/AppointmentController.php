@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Events\AppointmentStatusChanged;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\Payment;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class AppointmentController extends Controller
@@ -129,11 +132,18 @@ class AppointmentController extends Controller
             'paid_at' => now(),
         ]);
 
+        $oldStatus = $appointment->status;
+        
         // Update appointment payment status
         $appointment->update([
             'payment_status' => 'paid',
             'status' => $appointment->status === 'pending' ? 'confirmed' : $appointment->status,
         ]);
+
+        // Broadcast status change if status changed
+        if ($oldStatus !== $appointment->status) {
+            AppointmentStatusChanged::dispatch($appointment, $oldStatus, $appointment->status, Auth::user());
+        }
 
         return redirect()->route('admin.appointments.show', $appointment)
             ->with('success', 'Đã ghi nhận thanh toán thành công!');

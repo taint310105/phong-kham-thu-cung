@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Doctor;
 
+use App\Events\AppointmentStatusChanged;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\DoctorSchedule;
@@ -139,7 +140,12 @@ class AppointmentController extends Controller
             return back()->withErrors(['status' => 'Không thể chuyển sang trạng thái này từ trạng thái hiện tại.']);
         }
 
+        $oldStatus = $appointment->status;
+        
         $appointment->update(['status' => $validated['status']]);
+
+        // Broadcast status change
+        AppointmentStatusChanged::dispatch($appointment, $oldStatus, $validated['status'], Auth::user());
 
         $statusLabels = [
             'pending' => 'Chờ xác nhận',
