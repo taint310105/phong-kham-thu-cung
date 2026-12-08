@@ -45,7 +45,7 @@
         @endif
 
         <div class="mt-6 border-t border-gray-100 pt-6 prose prose-sm max-w-none text-gray-700">
-            {!! $post->content !!}
+            {!! $post->sanitized_content !!}
         </div>
 
         @if ($post->meta_title || $post->meta_description)

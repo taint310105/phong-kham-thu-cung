@@ -85,7 +85,7 @@
                     @endif
 
                     <div class="prose p-6 leading-relaxed text-slate-700 sm:p-8">
-                        {!! $post->content !!}
+                        {!! $post->sanitized_content !!}
                     </div>
 
                     @if ($post->meta_keywords)
