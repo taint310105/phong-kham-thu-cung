@@ -11,6 +11,7 @@
     </div>
 @endsection
 
+@section('content')
 <form method="POST" action="{{ route('admin.gallery.update', $gallery) }}" enctype="multipart/form-data" class="max-w-2xl mx-auto">
     @csrf
     @method('PUT')
@@ -100,6 +101,7 @@
         </button>
     </div>
 </form>
+@endsection
 
 @push('scripts')
     <script>

@@ -16,6 +16,7 @@
     </div>
 @endsection
 
+@section('content')
 <form method="POST" action="{{ route('admin.posts.update', $post) }}" enctype="multipart/form-data" class="max-w-4xl mx-auto">
     @csrf
     @method('PUT')
@@ -203,6 +204,7 @@
         </button>
     </div>
 </form>
+@endsection
 
 @push('head')
     <!-- TinyMCE -->

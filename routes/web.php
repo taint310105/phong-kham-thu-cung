@@ -111,20 +111,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         // Posts CMS
-        Route::resource('bai-viet', AdminPostController::class)->names('posts');
+        Route::resource('bai-viet', AdminPostController::class)->names('posts')->parameters(['bai-viet' => 'post']);
         Route::post('bai-viet/upload-image', [AdminPostController::class, 'uploadImage'])->name('posts.uploadImage');
+        Route::post('bai-viet/{post}/toggle-status', [AdminPostController::class, 'toggleStatus'])->name('posts.toggleStatus');
 
         // Gallery CMS
-        Route::resource('hinh-anh', AdminGalleryController::class)->names('gallery');
+        Route::resource('hinh-anh', AdminGalleryController::class)->names('gallery')->parameters(['hinh-anh' => 'gallery']);
+        Route::post('hinh-anh/{gallery}/toggle-status', [AdminGalleryController::class, 'toggleStatus'])->name('gallery.toggleStatus');
 
         // Services Management
-        Route::resource('dich-vu', AdminServiceController::class)->names('services');
+        Route::resource('dich-vu', AdminServiceController::class)->names('services')->parameters(['dich-vu' => 'service']);
+        Route::post('dich-vu/{service}/toggle-status', [AdminServiceController::class, 'toggleStatus'])->name('services.toggleStatus');
 
         // Users Management
-        Route::resource('nguoi-dung', AdminUserController::class)->names('users');
+        Route::resource('nguoi-dung', AdminUserController::class)->names('users')->parameters(['nguoi-dung' => 'user']);
 
         // Appointments & Payments
-        Route::resource('lich-hen', AdminAppointmentController::class)->names('appointments');
+        Route::resource('lich-hen', AdminAppointmentController::class)->names('appointments')->parameters(['lich-hen' => 'appointment']);
         Route::post('lich-hen/{appointment}/thanh-toan', [AdminAppointmentController::class, 'payment'])->name('appointments.payment');
     });
 });

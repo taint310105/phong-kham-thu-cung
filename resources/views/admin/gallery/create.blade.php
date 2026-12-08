@@ -9,6 +9,7 @@
     </div>
 @endsection
 
+@section('content')
 <form method="POST" action="{{ route('admin.gallery.store') }}" enctype="multipart/form-data" class="max-w-2xl mx-auto">
     @csrf
 
@@ -97,6 +98,7 @@
         </button>
     </div>
 </form>
+@endsection
 
 @push('scripts')
     <script>

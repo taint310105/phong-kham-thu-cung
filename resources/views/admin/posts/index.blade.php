@@ -12,6 +12,7 @@
     </div>
 @endsection
 
+@section('content')
 {{-- Filters --}}
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
     <form method="GET" class="flex flex-col md:flex-row gap-4">
@@ -147,6 +148,7 @@
         </div>
     @endif
 </div>
+@endsection
 
 @push('scripts')
     <script>
