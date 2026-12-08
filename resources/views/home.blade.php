@@ -137,7 +137,7 @@
                     @if ($banner->image_path)
                         <img src="{{ asset('storage/' . $banner->image_path) }}"
                              alt="{{ $banner->title }}"
-                             class="relative h-full w-full object-cover"
+                             class="relative h-full w-full object-cover object-[20%_center]"
                              onerror="this.style.display='none'"
                              @if ($index === 0) fetchpriority="high" @endif>
                     @endif
