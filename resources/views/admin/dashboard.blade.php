@@ -66,13 +66,22 @@
     {{-- Revenue Chart --}}
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Doanh thu 6 tháng gần đây</h2>
-        <canvas id="revenueChart" height="300"></canvas>
+        <div class="relative h-80 w-full">
+            <canvas id="revenueChart"></canvas>
+        </div>
     </div>
 
     {{-- Appointment Status --}}
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Trạng thái lịch hẹn</h2>
-        <canvas id="statusChart" height="300"></canvas>
+        <div class="relative h-80 w-full">
+            <canvas id="statusChart"></canvas>
+            @if (array_sum($appointmentStatuses) === 0)
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <p class="text-sm text-gray-400">Chưa có dữ liệu lịch hẹn</p>
+                </div>
+            @endif
+        </div>
     </div>
 </div>
 
