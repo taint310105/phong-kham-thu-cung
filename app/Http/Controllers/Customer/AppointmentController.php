@@ -14,7 +14,9 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AppointmentController extends Controller
 {
@@ -48,12 +50,10 @@ class AppointmentController extends Controller
      */
     public function create(Request $request)
     {
-        $pets = Auth::user()->pets()->get();
-        
-        if ($pets->isEmpty()) {
-            return redirect()->route('customer.pets.create')
-                ->with('info', 'Bạn cần thêm hồ sơ thú cưng trước khi đặt lịch.');
-        }
+        $user = Auth::user();
+        $isGuest = !$user || $user->role !== 'customer';
+
+        $pets = $isGuest ? collect() : $user->pets()->get();
 
         $services = Service::active()->orderBy('category')->orderBy('name')->get()->groupBy('category');
         $doctors = User::where('role', 'doctor')->with('doctorSchedules')->get();
@@ -65,7 +65,7 @@ class AppointmentController extends Controller
             'doctor_id' => $request->query('doctor'),
         ];
 
-        return view('booking.create', compact('pets', 'services', 'doctors', 'preselected'));
+        return view('booking.create', compact('pets', 'services', 'doctors', 'preselected', 'isGuest'));
     }
 
     /**
@@ -130,32 +130,83 @@ class AppointmentController extends Controller
 
     /**
      * Store a new appointment booking.
+     *
+     * Supports both logged-in customers (existing pet or new pet inline)
+     * and guest visitors (find-or-create customer by phone + new pet).
+     * Slot availability uses the same transaction + lockForUpdate guard
+     * as the admin counter booking.
      */
     public function store(Request $request)
     {
+        // Honeypot: bots fill the hidden "website" field — pretend success.
+        if ($request->filled('website')) {
+            return redirect()->route('home')->with('success', 'Đặt lịch thành công! Phòng khám sẽ liên hệ xác nhận.');
+        }
+
+        $user = Auth::user();
+        $isGuest = !$user || $user->role !== 'customer';
+
         $validated = $request->validate([
-            'pet_id' => ['required', 'exists:pets,id'],
+            'customer_name' => [$isGuest ? 'required' : 'nullable', 'string', 'max:255'],
+            'customer_phone' => $isGuest
+                ? ['required', 'string', 'regex:/^0[3-9]\d{8}$/']
+                : ['nullable', 'string'],
+            'customer_email' => ['nullable', 'email', 'max:255'],
+            'pet_id' => ['nullable', 'exists:pets,id'],
+            'new_pet_name' => ['required_without:pet_id', 'nullable', 'string', 'max:255'],
+            'new_pet_species' => ['required_without:pet_id', 'nullable', 'string', 'max:100'],
+            'new_pet_breed' => ['nullable', 'string', 'max:100'],
+            'new_pet_age' => ['nullable', 'string', 'max:50'],
+            'new_pet_weight' => ['nullable', 'numeric', 'min:0'],
+            'new_pet_gender' => ['nullable', Rule::in(['male', 'female'])],
             'service_id' => ['required', 'exists:services,id'],
             'doctor_id' => ['required', 'exists:users,id'],
             'appointment_date' => ['required', 'date', 'after_or_equal:today'],
             'time_slot' => ['required', 'string', 'regex:/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/'],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        // Verify pet belongs to user
-        $pet = Pet::where('id', $validated['pet_id'])
-            ->where('user_id', Auth::id())
-            ->firstOrFail();
-
-        // Verify doctor is actually a doctor
-        $doctor = User::where('id', $validated['doctor_id'])
-            ->where('role', 'doctor')
-            ->firstOrFail();
-
+        $doctor = User::where('id', $validated['doctor_id'])->where('role', 'doctor')->firstOrFail();
         $service = Service::findOrFail($validated['service_id']);
         $date = Carbon::parse($validated['appointment_date']);
 
-        // Check if slot is available (with lock for concurrency)
-        $slotAvailable = DB::transaction(function () use ($validated, $doctor, $date) {
+        $appointment = DB::transaction(function () use ($validated, $doctor, $service, $date, $user, $isGuest) {
+            // Resolve customer: logged-in user, or find-or-create by phone (guest walk-in).
+            if (!$isGuest) {
+                $customer = $user;
+            } else {
+                $phone = $validated['customer_phone'];
+                $email = $validated['customer_email'] ?? null;
+
+                $customer = User::where('role', 'customer')->where('phone', $phone)->first()
+                    ?? ($email ? User::where('role', 'customer')->where('email', $email)->first() : null)
+                    ?? User::create([
+                        'name' => $validated['customer_name'],
+                        'email' => $email ?: 'guest-' . $phone . '-' . uniqid() . '@phongkhamthucung.vn',
+                        'phone' => $phone,
+                        'password' => bcrypt(Str::random(32)),
+                        'role' => 'customer',
+                    ]);
+            }
+
+            // Resolve pet: existing (must belong to the customer) or new inline.
+            if (!empty($validated['pet_id'] ?? null)) {
+                $pet = Pet::where('id', $validated['pet_id'])
+                    ->where('user_id', $customer->id)
+                    ->firstOrFail();
+            } else {
+                $pet = Pet::create([
+                    'user_id' => $customer->id,
+                    'name' => $validated['new_pet_name'],
+                    'species' => $validated['new_pet_species'],
+                    'breed' => $validated['new_pet_breed'] ?? null,
+                    'age' => $validated['new_pet_age'] ?? null,
+                    'weight' => $validated['new_pet_weight'] ?? null,
+                    'gender' => $validated['new_pet_gender'] ?? 'male',
+                ]);
+            }
+
+            // Slot availability + doctor schedule — concurrency guard (lockForUpdate).
             $existing = Appointment::where('doctor_id', $doctor->id)
                 ->where('appointment_date', $date->format('Y-m-d'))
                 ->where('time_slot', $validated['time_slot'])
@@ -163,50 +214,68 @@ class AppointmentController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            if ($existing) {
-                return false;
-            }
-
-            // Verify doctor schedule
-            $dayOfWeek = $date->dayOfWeek;
             $slotTime = Carbon::parse($validated['time_slot']);
-            
             $schedule = DoctorSchedule::where('doctor_id', $doctor->id)
-                ->where('day_of_week', $dayOfWeek)
+                ->where('day_of_week', $date->dayOfWeek)
                 ->where('is_available', true)
                 ->where('start_time', '<=', $slotTime->format('H:i:s'))
                 ->where('end_time', '>', $slotTime->format('H:i:s'))
                 ->first();
 
-            if (!$schedule) {
-                return false;
+            if ($existing || !$schedule) {
+                throw ValidationException::withMessages([
+                    'time_slot' => 'Khung giờ này đã được đặt hoặc bác sĩ không làm việc vào khung giờ này. Vui lòng chọn khung giờ khác.',
+                ]);
             }
 
-            return true;
+            return Appointment::create([
+                'customer_id' => $customer->id,
+                'pet_id' => $pet->id,
+                'doctor_id' => $doctor->id,
+                'service_id' => $service->id,
+                'appointment_date' => $date->format('Y-m-d'),
+                'time_slot' => $validated['time_slot'],
+                'status' => 'pending',
+                'total_amount' => $service->price,
+                'payment_status' => 'unpaid',
+                'notes' => $validated['notes'] ?? null,
+            ]);
         });
 
-        if (!$slotAvailable) {
-            return back()->withErrors(['time_slot' => 'Khung giờ này đã được đặt hoặc bác sĩ không làm việc vào khung giờ này.'])->withInput();
-        }
-
-        // Create appointment
-        $appointment = Appointment::create([
-            'customer_id' => Auth::id(),
-            'pet_id' => $validated['pet_id'],
-            'doctor_id' => $validated['doctor_id'],
-            'service_id' => $validated['service_id'],
-            'appointment_date' => $date->format('Y-m-d'),
-            'time_slot' => $validated['time_slot'],
-            'status' => 'pending',
-            'total_amount' => $service->price,
-            'payment_status' => 'unpaid',
-        ]);
-
-        // Broadcast new appointment event
         NewAppointmentCreated::dispatch($appointment);
+
+        if ($isGuest) {
+            $appointment->load(['customer', 'pet', 'doctor', 'service']);
+
+            return redirect()->route('booking.success')->with('guestAppointment', [
+                'id' => $appointment->id,
+                'customer_name' => $appointment->customer->name,
+                'pet_name' => $appointment->pet->name,
+                'service_name' => $appointment->service->name,
+                'doctor_name' => $appointment->doctor->name,
+                'date' => Carbon::parse($appointment->appointment_date)->format('d/m/Y'),
+                'time_slot' => $appointment->time_slot,
+                'total_amount' => number_format($appointment->total_amount) . 'đ',
+            ]);
+        }
 
         return redirect()->route('customer.appointments.show', $appointment)
             ->with('success', 'Đặt lịch thành công! Vui lòng chờ xác nhận từ phòng khám.');
+    }
+
+    /**
+     * Guest booking success page (summary kept in session after POST).
+     */
+    public function success(Request $request)
+    {
+        $summary = $request->session()->get('guestAppointment');
+
+        if (!$summary) {
+            return redirect()->route('booking.create')
+                ->with('info', 'Vui lòng điền form bên dưới để đặt lịch khám.');
+        }
+
+        return view('booking.success', compact('summary'));
     }
 
     /**

@@ -58,10 +58,16 @@ Route::prefix('thu-vien-anh')->name('gallery.')->group(function () {
 | Booking Routes (Customer)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'verified', 'role:customer'])->prefix('dat-lich')->name('booking.')->group(function () {
+Route::prefix('dat-lich')->name('booking.')->group(function () {
     Route::get('/', [App\Http\Controllers\Customer\AppointmentController::class, 'create'])->name('create');
-    Route::post('/', [App\Http\Controllers\Customer\AppointmentController::class, 'store'])->name('store');
-    Route::post('/get-time-slots', [App\Http\Controllers\Customer\AppointmentController::class, 'getTimeSlots'])->name('getTimeSlots');
+    Route::post('/', [App\Http\Controllers\Customer\AppointmentController::class, 'store'])
+        ->middleware('throttle:10,1')->name('store');
+    Route::post('/get-time-slots', [App\Http\Controllers\Customer\AppointmentController::class, 'getTimeSlots'])
+        ->middleware('throttle:60,1')->name('getTimeSlots');
+    Route::get('/thanh-cong', [App\Http\Controllers\Customer\AppointmentController::class, 'success'])->name('success');
+});
+
+Route::middleware(['auth', 'verified', 'role:customer'])->prefix('dat-lich')->name('booking.')->group(function () {
     Route::get('/{appointment}/edit', [App\Http\Controllers\Customer\AppointmentController::class, 'edit'])->name('edit');
     Route::put('/{appointment}', [App\Http\Controllers\Customer\AppointmentController::class, 'update'])->name('update');
     Route::delete('/{appointment}', [App\Http\Controllers\Customer\AppointmentController::class, 'destroy'])->name('destroy');

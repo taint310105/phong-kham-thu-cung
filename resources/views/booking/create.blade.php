@@ -56,12 +56,47 @@
         <form method="POST" action="{{ route('booking.store') }}" id="booking-form" class="card-clay p-6 sm:p-8">
             @csrf
 
-            {{-- Step 1: Select Pet --}}
+            {{-- Step 1: Customer (guest) & Pet --}}
             <div id="step-1" x-show="currentStep === 1" x-transition.opacity.duration.200ms>
-                <h2 class="text-2xl font-bold text-slate-900">Chọn thú cưng</h2>
-                <p class="mt-1 text-sm text-slate-500">Chọn hồ sơ thú cưng bạn muốn đặt lịch khám.</p>
+                @if ($isGuest)
+                    <h2 class="text-2xl font-bold text-slate-900">Thông tin của bạn</h2>
+                    <p class="mt-1 text-sm text-slate-500">Điền thông tin liên hệ để phòng khám xác nhận lịch hẹn với bạn.</p>
+
+                    <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                        <div>
+                            <label for="customer_name" class="block text-sm font-semibold text-slate-700">Họ tên <span class="text-red-500">*</span></label>
+                            <input type="text" name="customer_name" id="customer_name" value="{{ old('customer_name') }}" placeholder="Nguyễn Văn A" autocomplete="name"
+                                   class="mt-1.5 w-full rounded-xl border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200">
+                            @error('customer_name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="customer_phone" class="block text-sm font-semibold text-slate-700">Số điện thoại <span class="text-red-500">*</span></label>
+                            <input type="tel" name="customer_phone" id="customer_phone" value="{{ old('customer_phone') }}" placeholder="0901 234 567" autocomplete="tel" inputmode="tel"
+                                   class="mt-1.5 w-full rounded-xl border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200">
+                            @error('customer_phone') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="customer_email" class="block text-sm font-semibold text-slate-700">Email <span class="font-normal text-slate-400">(không bắt buộc)</span></label>
+                            <input type="email" name="customer_email" id="customer_email" value="{{ old('customer_email') }}" placeholder="ban@email.com" autocomplete="email"
+                                   class="mt-1.5 w-full rounded-xl border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200">
+                            @error('customer_email') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                    <p class="mt-2 text-xs text-slate-400">Chưa có tài khoản? Không sao — phòng khám sẽ tự lưu hồ sơ của bạn.</p>
+                    <h2 class="mt-8 text-2xl font-bold text-slate-900">Thông tin thú cưng</h2>
+                    <p class="mt-1 text-sm text-slate-500">Cho phòng khám biết "bạn nhỏ" sẽ đến khám (có thể điền trực tiếp nếu chưa có hồ sơ).</p>
+                @else
+                    <h2 class="text-2xl font-bold text-slate-900">Chọn thú cưng</h2>
+                    <p class="mt-1 text-sm text-slate-500">Chọn hồ sơ thú cưng bạn muốn đặt lịch khám.</p>
+                @endif
+
+                {{-- Honeypot chống spam --}}
+                <div class="hidden" aria-hidden="true">
+                    <input type="text" name="website" tabindex="-1" autocomplete="off">
+                </div>
 
                 <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    @if ($pets->isNotEmpty())
                     @foreach ($pets as $pet)
                         <label class="relative cursor-pointer">
                             <input type="radio" name="pet_id" value="{{ $pet->id }}" {{ $preselected['pet_id'] == $pet->id ? 'checked' : '' }} required
@@ -85,12 +120,62 @@
                             </div>
                         </label>
                     @endforeach
+                    @else
+                    {{-- New pet inline (guest flow when no saved pets) --}}
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                        <div>
+                            <label for="new_pet_name" class="block text-sm font-semibold text-slate-700">Tên thú cưng <span class="text-red-500">*</span></label>
+                            <input type="text" name="new_pet_name" id="new_pet_name" value="{{ old('new_pet_name') }}" placeholder="Bông" required
+                                   class="mt-1.5 w-full rounded-xl border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200">
+                            @error('new_pet_name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="new_pet_species" class="block text-sm font-semibold text-slate-700">Loài <span class="text-red-500">*</span></label>
+                            <input type="text" name="new_pet_species" id="new_pet_species" value="{{ old('new_pet_species') }}" placeholder="Chó / Mèo..." list="species-list" required
+                                   class="mt-1.5 w-full rounded-xl border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200">
+                            <datalist id="species-list">
+                                <option value="Chó"></option>
+                                <option value="Mèo"></option>
+                                <option value="Thỏ"></option>
+                                <option value="Chim cảnh"></option>
+                                <option value="Hamster"></option>
+                            </datalist>
+                            @error('new_pet_species') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="new_pet_breed" class="block text-sm font-semibold text-slate-700">Giống <span class="font-normal text-slate-400">(không bắt buộc)</span></label>
+                            <input type="text" name="new_pet_breed" id="new_pet_breed" value="{{ old('new_pet_breed') }}" placeholder="Poodle, Anh lông ngắn..."
+                                   class="mt-1.5 w-full rounded-xl border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200">
+                            @error('new_pet_breed') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="new_pet_age" class="block text-sm font-semibold text-slate-700">Độ tuổi <span class="font-normal text-slate-400">(không bắt buộc)</span></label>
+                            <input type="text" name="new_pet_age" id="new_pet_age" value="{{ old('new_pet_age') }}" placeholder="2 tuổi"
+                                   class="mt-1.5 w-full rounded-xl border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200">
+                        </div>
+                        <div>
+                            <label for="new_pet_weight" class="block text-sm font-semibold text-slate-700">Cân nặng (kg) <span class="font-normal text-slate-400">(không bắt buộc)</span></label>
+                            <input type="number" name="new_pet_weight" id="new_pet_weight" value="{{ old('new_pet_weight') }}" step="0.1" min="0" placeholder="4.5"
+                                   class="mt-1.5 w-full rounded-xl border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200">
+                        </div>
+                        <div>
+                            <label for="new_pet_gender" class="block text-sm font-semibold text-slate-700">Giới tính</label>
+                            <select name="new_pet_gender" id="new_pet_gender"
+                                    class="mt-1.5 w-full rounded-xl border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-200">
+                                <option value="male" {{ old('new_pet_gender', 'male') === 'male' ? 'selected' : '' }}>Đực</option>
+                                <option value="female" {{ old('new_pet_gender') === 'female' ? 'selected' : '' }}>Cái</option>
+                            </select>
+                        </div>
+                    </div>
+                    @endif
                 </div>
 
+                @if (!$isGuest)
                 <p class="mt-4 text-sm text-slate-500">
                     Chưa thấy thú cưng?
                     <a href="{{ route('customer.pets.create') }}" class="font-semibold text-brand-700 hover:text-brand-800">Thêm hồ sơ mới</a>
                 </p>
+                @endif
             </div>
 
             {{-- Step 2: Select Service & Doctor --}}
@@ -359,7 +444,17 @@
                     doctor_id: {{ $preselected['doctor_id'] ? $preselected['doctor_id'] : 'null' }},
                     appointment_date: '',
                     time_slot: '',
+                    customer_name: '',
+                    customer_phone: '',
+                    customer_email: '',
+                    new_pet_name: '',
+                    new_pet_species: '',
+                    new_pet_breed: '',
+                    new_pet_age: '',
+                    new_pet_weight: '',
+                    new_pet_gender: 'male',
                 },
+                isGuest: {{ $isGuest ? 'true' : 'false' }},
                 slots: [],
                 loading: false,
                 today: '',
@@ -396,9 +491,30 @@
                 validateStep(step) {
                     switch (step) {
                         case 1:
+                            if (this.isGuest) {
+                                const name = document.getElementById('customer_name')?.value?.trim();
+                                const phone = document.getElementById('customer_phone')?.value?.trim();
+                                if (!name) {
+                                    alert('Vui lòng nhập họ tên của bạn');
+                                    return false;
+                                }
+                                if (!phone || !/^0[3-9]\d{8}$/.test(phone.replace(/\s/g, ''))) {
+                                    alert('Số điện thoại chưa đúng (10 số, bắt đầu bằng 03,05,07,08 hoặc 09)');
+                                    return false;
+                                }
+                            }
+                            // If no existing pet selected, require new pet info
                             if (!this.formData.pet_id) {
-                                alert('Vui lòng chọn thú cưng');
-                                return false;
+                                const newName = document.getElementById('new_pet_name')?.value?.trim();
+                                const newSpecies = document.getElementById('new_pet_species')?.value?.trim();
+                                if (!newName) {
+                                    alert('Vui lòng nhập tên thú cưng');
+                                    return false;
+                                }
+                                if (!newSpecies) {
+                                    alert('Vui lòng nhập loài thú cưng');
+                                    return false;
+                                }
                             }
                             break;
                         case 2:
