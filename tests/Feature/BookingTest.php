@@ -46,10 +46,10 @@ class BookingTest extends TestCase
             'role' => 'doctor',
         ]);
 
-        // Create a doctor schedule for today (day_of_week = 5 for Friday Dec 18 2026)
+        // Create a doctor schedule for today (day_of_week: 0 = Sunday .. 6 = Saturday)
         \App\Models\DoctorSchedule::create([
             'doctor_id' => $doctor->id,
-            'day_of_week' => 5,
+            'day_of_week' => now()->dayOfWeek,
             'start_time' => '08:00:00',
             'end_time' => '12:00:00',
             'is_available' => true,
