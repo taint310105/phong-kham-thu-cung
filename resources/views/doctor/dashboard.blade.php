@@ -22,10 +22,16 @@
                     <h1 class="text-3xl font-bold text-gray-900">Dashboard Bác sĩ</h1>
                     <p class="text-gray-600 mt-1">Chào BS. {{ auth()->user()->name }}, hôm nay {{ $today->format('l, d/m/Y') }}</p>
                 </div>
-                <div class="flex space-x-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <a href="{{ route('doctor.appointments.list') }}" class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors">
                         Xem tất cả lịch hẹn
                     </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium transition-colors">
+                            Đăng xuất
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
